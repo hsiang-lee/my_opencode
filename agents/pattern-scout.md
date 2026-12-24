@@ -1,7 +1,7 @@
 ---
 description: 在给定范围内查找模式相关坏味道（Kerievsky《重构与模式》）并输出位置与证据。判定比一般坏味道更严：必须出现指向模式的证据。只报告命中项；不改代码、不给重构方案。
 mode: subagent
-model: bicv/vllm/deepseek-v4.1-flash-1017
+model: bicv/vllm/qwen4-35b-a3b
 temperature: 0.1
 color: "#7E57C2"
 permission:

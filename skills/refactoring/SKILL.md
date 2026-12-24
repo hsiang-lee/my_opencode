@@ -11,6 +11,23 @@ description: Use when a smell has been found and you need to pick the refactorin
 
 ---
 
+## 零、P0 六类（优先处理）
+
+`smell-scout` 默认只报这六类；refactor 先做 P0，再做模式类、测试类。
+
+| 类别 | 手法（要点） | 注意 |
+|------|--------------|------|
+| P0-1 超复杂代码 | Compose Method（切成同一抽象层小方法）→ Extract Class（职责组分离） | 先拆方法，方法不再混乱仍过大才拆类 |
+| P0-2 贫血模式 | Move Function / Move Field（行为搬回数据类）；Remove Setting Method；Encapsulate Record | 行为搬回后数据类必须有不变量/校验 |
+| P0-3 职责错位 | Move Function / Move Field（搬到指标职责所在处）；Extract Class（按变化原因拆） | 一次搬一个职责，测试保持绿 |
+| P0-4 跨模块长流程 | Extract Method 按阶段拆；Introduce Parameter Object 收拢传递的状态；Move Function 把步骤收回所属模块 | 不改模块间协议，只重排调用归属 |
+| P0-5 巨型分派函数 | Replace Conditional with Polymorphism；Replace Conditional Dispatcher with Command；Replace Type Code with State | 先验证分支体量相当再上多态；说不清落点就只抽子方法 |
+| P0-6 公开字段膨胀 | Encapsulate Record / Collection；字段私有化 + Getter/Setter；Move Function 把行为搬进类 | 不改变字段语义，只限制外部直接写 |
+
+P0 项找不到对应手法或手法不适用 → 记 `unmapped`，禁止即兴发挥。
+
+---
+
 ## 一、Fowler 24 项
 
 | # | 坏味道 | 重构手法（要点） |

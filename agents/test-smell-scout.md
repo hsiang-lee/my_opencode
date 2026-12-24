@@ -1,7 +1,7 @@
 ---
 description: 在给定范围内查找测试代码的坏味道（xUnit Test Patterns）并输出位置与证据。只扫测试代码，只报告命中项；不改代码、不给修复方案。
 mode: subagent
-model: bicv/vllm/deepseek-v4.1-flash-1017
+model: bicv/vllm/qwen4-35b-a3b
 temperature: 0.1
 color: "#26A69A"
 permission:

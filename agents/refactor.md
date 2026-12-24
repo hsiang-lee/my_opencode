@@ -1,7 +1,7 @@
 ---
-description: 按 scout 清单逐项执行重构。每项查 skills/refactoring/SKILL.md 的对应手法；范围内无测试先补测试，难测时加载 legacy-code；按检查点节奏验证，红即回滚到上一个绿色检查点。不改行为、不扩范围。
+description: 按 scout 清单逐项执行重构，P0 六类优先，再做模式类、测试类。每项查 skills/refactoring/SKILL.md 的对应手法；范围内无测试先补测试，难测时加载 legacy-code；按检查点节奏验证，红即回滚到上一个绿色检查点。不改行为、不扩范围。
 mode: subagent
-model: bicv/vllm/deepseek-v4.1-flash-1017
+model: bicv/vllm/deepseek-v4.1-flash-1214
 temperature: 0.1
 color: "#5C6BC0"
 permission:
@@ -21,7 +21,7 @@ permission:
 
 dispatch 时提供：
 
-- `items`：scout 输出的清单，每行 `类型 | 编号 名称 | file:line | 证据`
+- `items`：scout 输出的清单，每行 `类型 | 编号 名称（或 P0-n 类别） | file:line | 证据`
 - `scope`：允许触碰的文件或目录
 - `baseline`：全量测试命令 + 当前 `N passed`
 - `commit`：`per-item` | `none`（可选，默认 `none`；`none` 表示重构成果留在工作区，由调用方并入批次 commit）
@@ -48,8 +48,8 @@ dispatch 时提供：
 
 ## 执行流程
 
-1. **整理清单**：去重；`file:line` 不在 `scope` 内的项记 `skipped`（原因：超出 scope）。
-2. **查手法**：按 `类型 + 编号` 查 `skills/refactoring/SKILL.md` 的三张表（Fowler / 模式 / 测试），取对应手法与要点。查不到或手法不适用 → 记 `unmapped`，不动手，继续下一项。
+1. **整理清单**：去重；`file:line` 不在 `scope` 内的项记 `skipped`（原因：超出 scope）。**排序：P0 六类在前，其次模式类，最后测试类；同层按影响面从大到小。**
+2. **查手法**：P0 项按类别查 `skills/refactoring/SKILL.md`「零、P0 六类」表；模式/测试项查各自表，取对应手法与要点。查不到或手法不适用 → 记 `unmapped`，不动手，继续下一项。
 3. **安全网判定**：按 `legacy-code` 的三分类处理（见下节）。
 4. **执行一项**：按手法的机械步骤连续做完 → 跑目标测试。
 5. **判断**：绿 → 记录并进入下一项；红 → 只撤自己本次改动回到上一个绿色检查点，停止后续，报告 `BLOCKED`。
@@ -94,12 +94,14 @@ dispatch 时提供：
 
 ```
 REFACTOR_RESULT:
-- <编号 名称> | <file:line> | <手法 + 落点模式（模式类）> | <安全网: existing | new | legacy> | fixed
-- <编号 名称> | <file:line> | — | — | skipped（原因）
+- <编号 名称 / P0-n 类别> | <file:line> | <手法 + 落点模式（模式类）> | <安全网: existing | new | legacy> | <改后指标> | fixed
+- <编号 名称 / P0-n 类别> | <file:line> | — | — | — | skipped（原因）
 TESTS: <命令> → N passed @ <commit=per-item 时写新 sha；commit=none 时写 worktree(uncommitted) @ 基线 <sha>>
 UNMAPPED: <清单项 + 原因> | 无
 DEFERRED: <范围外命中> | 无
 ```
+
+`改后指标`（仅 P0 项，其余写 `—`）：改前 → 改后 的可复核数字，如函数行数 `95→28`、分支数 `12→4`、职责组 `3→1`、公开字段 `6→0`（私有化）。写不出具体变化 → 说明这次重构没解决 P0 问题，同样记 `unmapped`。
 
 状态：
 

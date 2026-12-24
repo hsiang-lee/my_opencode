@@ -1,7 +1,7 @@
 ---
 description: 按批次执行用户故事。逐故事 TDD（RED→GREEN，判定标准在本 agent 正文），批末并行三个 scout 扫描坏味道并交 refactor 重构，批次单 commit；报告 DONE/DONE_WITH_CONCERNS/BLOCKED/NEEDS_CONTEXT。目标代码无覆盖时按 legacy-code/SKILL.md「安全网三分类」自补，补完继续 TDD，不转交、不 BLOCKED。用于 Feature / Fix 场景的实现阶段。
 mode: subagent
-model: bicv/vllm/deepseek-v4.1-flash-1017
+model: bicv/vllm/deepseek-v4.1-flash-1214
 temperature: 0.1
 color: "#8BC34A"
 permission:
@@ -105,18 +105,18 @@ GREEN 通过即进入下一个故事。本故事内**不改结构、不做重构
 - **只本地 commit**：`git push` / `gh pr create` 由 `branch-finisher` 独占，本 agent 一律不做。中途推分支会让 CI 对着半成品跑一遍。
 - **批末扫描 + 重构**：批内全部故事 GREEN 后、**批次 commit 前**执行（保持批次单 commit，审查区间不变）。
   1. **并行 dispatch 三个 scout**（同一条消息）：
-     - `smell-scout` / `pattern-scout`：`scope` = 本批 diff 触及的**生产文件**（整文件读）+ 本批改了公共接口的模块文件；测试文件不派
+     - `smell-scout` / `pattern-scout`：`scope` = 本批 diff 触及的**生产文件**（整文件读）+ 本批改了公共接口的模块文件；测试文件不派。`smell-scout` 只报 P0 六类，附 `MINOR_COUNT`
      - `test-smell-scout`：`scope` = 本批 diff 触及的**测试文件**；生产文件不派
      - `scope` 超过 50 个文件或 5000 行 → 按目录拆成多次 dispatch 并行派，不要求 scout 自己分批
      - 三者只读不改，也不跑测试；`baseline` 只传给 `refactor`
-  2. **汇总去重**成一份清单：`类型 | 编号 名称 | file:line | 证据`；按 `(编号, file:line)` 去重，同一处多类命中保留多条。
-  3. 三份都是「无」→ 记 `SMELL_SCAN: 0 命中`，跳过 refactor。
-  4. 有命中 → dispatch `refactor`，传 `items`（合并清单）/ `scope`（本批触碰文件）/ `baseline`（测试命令 + `N passed`）/ `commit: none`（重构成果并入批次单 commit）。
+  2. **汇总去重**成一份清单：`类型 | 编号 名称（P0-n 类别） | file:line | 证据`；按 `(编号, file:line)` 去重，同一处多类命中保留多条。`smell-scout` 的 `MINOR_COUNT` 只进台账，不进 `items`、不进 `OPEN_ITEMS`。
+  3. 三份都是「无」→ 记 `SMELL_SCAN: 0 命中`，跳过 refactor（`MINOR_COUNT` 照记）。
+  4. 有命中 → dispatch `refactor`，传 `items`（合并清单，P0 在前）/ `scope`（本批触碰文件）/ `baseline`（测试命令 + `N passed`）/ `commit: none`（重构成果并入批次单 commit）。
   5. refactor 状态处理：`DONE` → 继续；`DONE_WITH_CONCERNS` → `unmapped` / `skipped` 原样进 `OPEN_ITEMS`；`BLOCKED` → 只撤重构改动（禁止 `git checkout` / `git restore` / `git stash`，批次成果尚未提交），其余故事照常 commit，返回 `DONE_WITH_CONCERNS`；`NEEDS_CONTEXT` → 补 items / scope / baseline 后重派。
   6. 边界：scout 只判定不改代码；refactor 只动 `scope` 内、一次一项、红即回滚到上一个绿色检查点；全程测试保持绿。
 - **台账归集点**：批末扫描 + 重构结束后产出**批次合并台账（REFACTOR_LEDGER）**，字段固定：
-  - `SMELL_SCAN`：命中数 / fixed 数 / skipped / unmapped
-  - `OPEN_ITEMS`：file:line + 坏味道 + 目标（本批后续 / 另开任务）
+  - `SMELL_SCAN`：命中数 / fixed 数 / skipped / unmapped / `MINOR_COUNT`
+  - `OPEN_ITEMS`：file:line + 坏味道 + 目标（本批后续 / 另开任务）；**不含 `MINOR_COUNT` 的小问题**
   作为批次 DONE 返回的**唯一台账附件**；故事内不记台账。
 - **抢救 commit**：批次中途 BLOCKED 时，对**已完成且测试通过**的故事**抢救 commit**（message 标明含哪些故事、哪个故事为何卡死），保证重派时新 executor 面对干净基线；不回滚已提交成果：
   ```bash
