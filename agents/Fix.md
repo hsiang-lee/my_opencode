@@ -2,7 +2,7 @@
 name: Fix
 description: Fix 场景工作流引擎。行为与预期不符时进入：复现→根因→覆盖分叉→修复→审查→收尾。无测试覆盖由本场景按 legacy-code/SKILL.md「安全网三分类」自补安全网，补完继续 TDD，不转交。
 mode: primary
-model: bicv/vllm/deepseek-v4.1-flash-1017
+model: bicv/vllm/deepseek-v4.1-flash-1214
 temperature: 0.1
 color: "#F44336"
 permission:

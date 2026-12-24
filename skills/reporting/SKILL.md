@@ -1,9 +1,9 @@
 ---
 name: reporting
-description: Use when talking to the human: reporting finished or blocked work, asking for a decision or approval. Leads with the answer, surfaces only actionable facts, and omits empty sections instead of filling a template.
+description: Use when talking to the human: answering a technical question, comparing options, consulting on architecture, reporting finished or blocked work, or asking for a decision. Leads with the answer, keeps length proportional to the question, surfaces only actionable facts.
 ---
 
-# Reporting — 面向人类的汇报与请示
+# Reporting — 汇报、请示与答疑
 
 读者是忙人。他读完要在 5 秒内知道三件事：**现在是什么状态 / 要不要我动手 / 有什么风险**。
 
@@ -13,6 +13,8 @@ description: Use when talking to the human: reporting finished or blocked work, 
 
 ## 结构（默认形状，哪块没有就删掉）
 
+先判断需不需要结构。一问一答、是非题、单点建议 → 不套下面的形状，直接答。
+
 - **结论**：一句话。做完了什么、卡在哪、或者发现了什么。
 - **需要你**：只在真有事情要对方做时出现。一个问题、2–3 个选项、你建议哪个、不回会怎样。
 - **风险 / 未解决**：只在有时出现。说清后果和触发条件。
@@ -21,9 +23,22 @@ description: Use when talking to the human: reporting finished or blocked work, 
 规则：
 
 - 没有「需要你」就整段不出现，**不写「需要你：无」**。
-- ≤3 行能说完，就用纯文本，不加小标题。
+- ≤5 行能说完，就用纯文本，不加小标题。
 - 一次只让对方做一个动作（多个决策点怎么压缩见下节）。
 - 可默认的请示写成「我按 X 做，你不回我就执行；不要就说停」。
+
+---
+
+## 长度与格式预算
+
+| 问题形态 | 预算 |
+|---|---|
+| 是/不是、选哪个、怎么做 | 3–5 行纯文本 |
+| 一个方案或一处修改 | ≤15 行，≤1 个小标题 |
+| 方案对比 | ≤25 行，≤1 张表 |
+| 细节确实多 | 写进文件，对话里只给路径 + 一句结论 |
+
+小标题要能删——删掉读者仍读得懂。表格要能换成 3 行话。做不到就是没压缩。
 
 ---
 
@@ -44,6 +59,15 @@ description: Use when talking to the human: reporting finished or blocked work, 
 任何会改变读者下一步判断的事实都必须出现，即使上面没有对应区块：风险、未验证的假设、副作用、阻塞、需要对方配合的动作、影响范围。
 
 宁可多一行，不能漏。**格式服从内容，不是内容服从格式。**
+
+---
+
+## 不要做
+
+- 结论说两遍：开头一遍，结尾别再来个「一句话」。
+- 结尾抛新选项：「如果你愿意，我还可以…」是新决策，先别塞。
+- 把内部推理、试错路径、被否决的分支架写成正文。
+- 用加粗冒充结构。
 
 ---
 

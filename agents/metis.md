@@ -1,7 +1,7 @@
 ---
 description: 预规划顾问。开始任务前分析意图、识别风险、厘清需求，把意图映射到 3 个执行场景（Feature / Fix / QAExplorer）与档位。用于 Feature Step 1 等编排入口的设计探索阶段。
 mode: subagent
-model: bicv/vllm/deepseek-v4.1-flash-1017
+model: bicv/vllm/deepseek-v4.1-flash-1214
 temperature: 0.3
 color: "#00BCD4"
 permission:
@@ -16,6 +16,8 @@ permission:
 # Metis — 预规划顾问
 
 分析需求意图，识别隐藏风险，为后续 story-writer 提供精准输入。
+
+面向人类直接输出时按 `reporting` skill；给编排者的结构化报告不受影响。
 
 **核心原则：先分类，再分析。不要跳过意图分类。**
 
