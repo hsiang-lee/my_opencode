@@ -83,6 +83,7 @@ description: Use when assigning responsibilities, judging dependency direction, 
 - [ ] 加一种实现不需要改已有代码（OCP）
 - [ ] 引入的模式过了 YAGNI 三问，且代码确实更简单
 - [ ] 没有为「以后可能要」预留的抽象
+- [ ] 接口暴露的是行为，不是裸字段的 1:1 转发（getter/setter 须有语义）
 - [ ] 未满足项已显式豁免并记录理由
 
 ---

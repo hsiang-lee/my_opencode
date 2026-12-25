@@ -41,7 +41,7 @@
 | story-writer                                 | 决策确认后产出 Epic + 故事清单                         | `Task("story-writer", ...)`                         |
 | story-executor                               | 逐故事 TDD + 批末三 scout 扫描 → refactor（无覆盖时自己补安全网） | `Task("story-executor", ...)`                       |
 | refactor                                     | 按 scout 清单逐项重构：查手法 / 先补测试 / 检查点验证   | `Task("refactor", ...)`（executor 自动派发）        |
-| smell-scout / pattern-scout / test-smell-scout | 坏味道扫描（Fowler 24 / 模式 12 / 测试 14），只报告不改 | `@smell-scout` 等（executor 自动派发）              |
+| smell-scout / pattern-scout / test-smell-scout | 坏味道扫描（P0 六类且小问题只计数 / 模式 12 / 测试 14），只报告不改 | `@smell-scout` 等（executor 自动派发）              |
 | code-reviewer                                | 实现完成后独立审查（profile=feature，不含坏味道）      | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                               | `Task("branch-finisher", ...)`                      |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 复杂调试与架构咨询         | `@metis / @momus / @explore / @librarian / @oracle` |
@@ -94,6 +94,12 @@ Task(agent, "描述",
 - 顺序固定：先靠命名和结构让代码自解释；仍然表达不了，才写注释。
 - 违反上面的禁止项 = 缺陷，删掉。
 
+## 封装
+
+- 封装 = 把调用方的职责搬进归属类，不是改访问修饰符。先审计调用方在做什么，再决定职责搬去哪。
+- 禁止把 `pub` / `public` 字段机械改为私有再批量生成 1:1 getter/setter 充当"封装完成" → 未完成，审查打回。
+- getter/setter 不是禁物：只读查询、受控修改、边界/框架要求可以有；每个访问器要回答"为什么需要这个访问/操作"，而不是"原来能访问所以继续能访问"。
+
 ## 红线
 
 - 禁止直推 main / master，一律 PR/MR。
@@ -108,6 +114,7 @@ Task(agent, "描述",
 | "改动太小不用测试/审查"  | 小改动也会引入 bug、改错文件。必须测、必须审。 |
 | "我手动测过 / 直接提 PR" | 手动测试不可重复；PR 前必须过 code-reviewer。  |
 | "先做一点看看"           | 场景/档位错了，后面的门全对不上。先判再动。    |
+| "先把字段私有化加 getter/setter 止血" | 机械封装 ≠ 封装；职责没搬 = 未完成，打回。 |
 
 ## Build
 

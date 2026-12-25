@@ -142,6 +142,8 @@ git diff BASE_SHA..HEAD_SHA
 | 命令与查询分离（CQS） | 命中 → Minor |
 | 引入的模式通过 YAGNI 三问 | 未过 → Important（过度设计） |
 | 共享可变状态是否必要（functional） | 非必要 → Important |
+| 封装是职责迁入归属类，还是把公开字段私有化后批量生成 1:1 getter/setter（职责未迁移） | 机械封装 → Important（封装未完成） |
+| 保留/新增的 getter/setter 是否有明确语义（只读查询 / 受控修改 / 边界或框架要求） | 裸字段转发 → Important |
 | 管道/嵌套是否超过闸门（6 段 / 2 层） | 超限 → Minor |
 
 **红线**：契约缺失不得标 Minor——下游会按错误契约实现。

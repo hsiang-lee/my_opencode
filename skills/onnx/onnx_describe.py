@@ -5,9 +5,10 @@
 用法: python onnx_describe.py your_model.onnx  > model_structure.txt
 然后把 model_structure.txt 交给 AI 分析即可。
 """
+import os
 import sys
 import onnx
-from onnx import shape_inference, numpy_helper
+from onnx import shape_inference
 
 
 def fmt_value_info(vi):
@@ -96,4 +97,8 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("用法: python onnx_describe.py your_model.onnx")
         sys.exit(1)
-    main(sys.argv[1])
+    path = sys.argv[1]
+    if not os.path.isfile(path):
+        print(f"错误: 文件不存在: {path}")
+        sys.exit(1)
+    main(path)
