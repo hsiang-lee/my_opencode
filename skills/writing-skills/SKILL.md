@@ -123,8 +123,6 @@ Testing revealed: when description summarizes workflow, Claude follows descripti
 
 When changed to just "Use when executing implementation plans with independent tasks" (no workflow), Claude correctly followed two-stage review.
 
-**The trap:** Descriptions that summarize workflow create a shortcut Claude will take.
-
 ```yaml
 # BAD: Summarizes workflow - Claude follows description instead of skill
 description: Use when executing plans - dispatches subagent per task with code review
@@ -172,7 +170,6 @@ Use active voice, verb-first: `creating-skills` not `skill-creation`, `condition
 - Move details to `--help`: Reference instead of documenting all flags
 - Use cross-references: "Use [other-skill] for workflow" instead of repeating details
 - Compress examples: Minimal example beats verbose
-- Eliminate redundancy: Don't repeat cross-referenced skills
 
 **Verification:** `wc -w skills/path/SKILL.md`
 
@@ -183,9 +180,7 @@ Use skill name only with explicit markers:
 - `**REQUIRED BACKGROUND:** You MUST understand debugging`
 
 ❌ Bad: `See skills/testing/test-driven-development` (unclear if required)
-❌ Bad: `@skills/testing/test-driven-development/SKILL.md` (force-loads, burns context)
-
-**Why no @ links:** @ syntax force-loads files, consuming 200k+ context before needed.
+❌ Bad: `@skills/testing/test-driven-development/SKILL.md` (force-loads, burns 200k+ context)
 
 ## Flowchart Usage
 
@@ -393,10 +388,7 @@ Optimize for this flow - put searchable terms early and often.
 
 ## The Bottom Line
 
-**Creating skills IS TDD for process documentation.**
-
 Same Iron Law: No skill without failing test first.
 Same cycle: RED (baseline) → GREEN (write skill) → REFACTOR (close loopholes).
-Same benefits: Better quality, fewer surprises, bulletproof results.
 
 Follow TDD for code? Follow it for skills.

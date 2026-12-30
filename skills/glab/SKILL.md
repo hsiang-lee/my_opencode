@@ -7,8 +7,6 @@ compatibility: opencode
 
 # glab - GitLab CLI Tool
 
-glab 是 GitLab 官方命令行工具，用于与 GitLab 仓库交互。
-
 ## 配置
 
 ```bash

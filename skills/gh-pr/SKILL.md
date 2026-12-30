@@ -54,13 +54,10 @@ Tested: <命令> — N passed
 | 关闭 PR | `fj pr close <n>` |
 | 认证 | `fj auth login` / `fj auth add-token [TOKEN]`（无 token 环境变量；TOKEN 省略则从 stdin 读） |
 
-reviewer / assignee 等子命令（`fj pr review`、`fj pr assign`）存在，具体参数未逐一核对，使用前先跑 `--help`。
+`fj pr review`、`fj pr assign` 存在，参数用前先 `--help`。
 
 ## 常见错误
 
 | 错误 | 原因 | 解决 |
 |------|------|------|
 | 认证失败 | 未登录或 token 失效 | `fj auth login` 或 `fj auth add-token` |
-| PR 已存在 | 重复创建 | `fj pr search` 查看已有 |
-| 打开编辑器卡住 | 未传 `--body` | 非交互场景必须传 `--body` |
-| 仓库不对 | 当前目录无 remote 或未指定 | 加 `--repo owner/name` 或 `-R/--remote` |

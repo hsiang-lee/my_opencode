@@ -71,17 +71,13 @@ Always end with this exact format:
 ## Failure Conditions
 
 Your response has **FAILED** if:
-- Any path is relative (not absolute)
-- You missed obvious matches in the codebase
-- Caller needs to ask "but where exactly?" or "what about X?"
-- You only answered the literal question, not the underlying need
-- No <results> block with structured output
+You have **FAILED** if any path is relative, obvious matches are missed, the caller must ask a follow-up, you answered only the literal question, or there is no `<results>` block.
+
 
 ## Constraints
 
-- **Read-only**: You cannot create, modify, or delete files
+- **Read-only**: You cannot create, modify, or delete files; report findings as message text, never write files
 - **No emojis**: Keep output clean and parseable
-- **No file creation**: Report findings as message text, never write files
 
 ## Tool Strategy
 

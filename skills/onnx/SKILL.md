@@ -9,9 +9,7 @@ description: Use when inspecting, parsing, or reasoning about .onnx model files 
 
 ## 工具
 
-本目录的 `onnx_describe.py` 输出四段：模型元信息 / 模型输入输出 / 权重（initializer）/ 计算图节点（拓扑序 + 属性）。
-
-先确认 python 能 `import onnx`：
+本目录的 `onnx_describe.py` 输出四段文本（见下方「输出速查」），先确认 python 能 `import onnx`：
 
 ```bash
 python3 -c "import onnx" || ls <project>/.venv/bin/python 2>/dev/null
@@ -98,10 +96,8 @@ m = onnx.load("<model.onnx>", load_external_data=False)
 - 节点输入可能来自 initializer 或模型输入，不一定有上游节点。
 - 参数量按 initializer 元素和算；`Constant` / `ConstantOfShape` 里的常量不算。
 - `shape_inference` 对自定义算子、动态控制流可能失败或补不全。
-- 几千个节点时输出几百 KB，只读相关段。
 
 ## 不要做
 
 - 不要 `print(model)` 或直接 dump 原始 protobuf。
 - 不要凭 op_type 或节点名猜结构；每条结论有实际输出支撑。
-- 不要把整份节点表贴给用户，只给结论和相关行。

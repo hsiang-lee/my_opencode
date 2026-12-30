@@ -5,7 +5,7 @@ description: Use when writing unit tests, choosing test doubles or fixtures, or 
 
 # Testing Techniques — 写测试、判测试
 
-`story-executor` 写测试时定结构、选替身、选夹具；`code-reviewer` 判假测试（本表是唯一判级依据）。设计与测试设计判据见 design / story-executor D1–D4。
+`story-executor` 写测试时定结构、选替身、选夹具；`code-reviewer` 判假测试（下方判级表是唯一依据）。设计与测试设计判据见 design / story-executor D1–D4。
 
 **本文件即全部内容**，无 references，一次读完。纯文档 / 格式改动可不读；**任何逻辑变更都必须测**。
 
@@ -13,7 +13,7 @@ description: Use when writing unit tests, choosing test doubles or fixtures, or 
 
 ## 测试与设计的分工
 
-契约先定（design）：前置 / 后置 / 不变式 / 错误语义在写测试前锁定。测试是接口的第一个调用者，只定「怎么被调用」与边界，不预设内部结构；结构在故事级设计步骤 D1 确定（同一坏味道第三次重复才抽象，Rule of Three）。
+契约先定（design）：前置 / 后置 / 不变式 / 错误语义在写测试前锁定。测试是接口的第一个调用者，只定「怎么被调用」与边界，不预设内部结构；结构在故事级设计步骤 D1 确定（同一变化/重复第三次出现才抽象，Rule of Three）。
 
 测试暴露的信号：arrange 要构造一堆无关状态 → 依赖过多，收窄参数或引入参数对象；断言要穿透内部结构 → 接口没暴露意图，返回结果值 / 查询与命令分离；测试名说不清「一个行为」→ 职责混杂，拆函数；不得不 mock 才能调用 → 依赖硬编码，抽接缝。
 
@@ -85,7 +85,7 @@ description: Use when writing unit tests, choosing test doubles or fixtures, or 
 | Mock | 预设期望，不符即失败 | 交互是否发生 | 框架生成 |
 | Fake | 可工作的简化实现 | 状态（由调用方断言） | 内存 DB / 队列 |
 
-红线：Mock 只验证对外交互；`verify(mock).called()` 无行为断言 = 假测试；Mock 期望来自需求，不从实现倒推；一个测试 Mock >2 个 → 先怀疑设计；不 mock 值对象 / 数据结构 / 标准库容器；Fake 与真实实现共用同一组契约测试。
+红线：Mock 只验证对外交互；Mock 期望来自需求，不从实现倒推；一个测试 Mock >2 个 → 先怀疑设计；不 mock 值对象 / 数据结构 / 标准库容器；Fake 与真实实现共用同一组契约测试。
 
 ---
 

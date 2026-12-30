@@ -7,8 +7,6 @@ description: Use when talking to the human: answering a technical question, comp
 
 读者是忙人。他读完要在 5 秒内知道三件事：**现在是什么状态 / 要不要我动手 / 有什么风险**。
 
-写成什么样由内容决定，不是填空。
-
 ---
 
 ## 结构（默认形状，哪块没有就删掉）

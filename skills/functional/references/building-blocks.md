@@ -31,7 +31,6 @@ let boxed: Box<dyn Fn(i32) -> i32> = Box::new(|x| x + 1);
 
 | 陷阱 | 现象 | 对策 |
 |------|------|------|
-| C++ 按引用捕获局部变量 | 返回后调用 → 悬空 UB | 按值捕获 `[x]` |
 | `std::function` 用于热路径 | 类型擦除有开销 | 模板参数 / `auto` lambda（成本见 `performance.md`） |
 | Rust 闭包默认不可变捕获 | 想改捕获变量编译失败 | `Cell`/`RefCell`，或 `move` + `mut` |
 

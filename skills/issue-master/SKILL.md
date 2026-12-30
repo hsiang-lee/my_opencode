@@ -10,8 +10,6 @@ requires:
 
 # Issue Master
 
-Split requirements into vertical-sliced issues, auto-detect repo type, create on GitHub or GitLab.
-
 ## Vertical Slicing Rules
 
 1. **User value per issue** - Each ships independently
@@ -79,22 +77,12 @@ EOF
 )"
 ```
 
-**GitLab:**
+**GitLab:** 同上，`--body` 换成 `--description`：
 ```bash
 glab issue create \
   --title "Issue #{n}: {Title}" \
   --description "$(cat <<'EOF'
-**Priority:** P0 | **Effort:** 1 day | **Depends on:** None
-
-**User Story:**  
-As a {user}, I want {goal}, so that {benefit}.
-
-**Acceptance Criteria:**
-- [ ] {Criterion 1}
-- [ ] {Criterion 2}
-
-**Description:**
-{Description}
+<Issue Template 内容>
 EOF
 )"
 ```
@@ -118,14 +106,6 @@ EOF
 ## Clarifying Questions
 
 When vague, ask: scope? users? success criteria? constraints?
-
-## Repo Type Detection Logic
-
-```
-if remote contains "github.com" → use gh
-if remote contains "gitlab.com" → use glab
-if remote contains other domain → use glab
-```
 
 ## Common Issues
 

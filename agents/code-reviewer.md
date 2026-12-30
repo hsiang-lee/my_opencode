@@ -36,7 +36,7 @@ permission:
 
 dispatch 契约必须给 `profile: feature`。缺失或取值不符 → 返回 `NEEDS_CONTEXT`，不猜。
 
-本 agent 只有一种 profile。本 agent 用 design skill 自检清单 + 每故事设计文档对照审结构 / 清洁度；坏味道与设计偏离一并作为审查项。
+本 agent 只有一种 profile。用 design skill 自检清单 + 每故事设计文档对照审结构 / 清洁度；结构问题与设计偏离一并作为审查项。
 
 ---
 
@@ -77,7 +77,7 @@ git diff BASE_SHA..HEAD_SHA
 
 ### 测试规格核对（Phase 2 前置）
 
-无论按批次审查，reviewer **逐故事核对测试证据**——每个故事的测试是否覆盖其 AC（对照 dispatch 块携带的**AC 与测试规格**）、是否通过。**以故事为单位，不依赖 commit 边界**（批次单 commit 不影响逐故事核对，不因批量而合并跳过）。Fix / 轻量档改为对照 `BUG_REPORT` 的「目标」核对，不要求故事清单。
+无论按批次审查，reviewer **逐故事核对测试证据**——每个故事的测试是否覆盖其 AC（对照 dispatch 块携带的**AC 与测试规格**）、是否通过。**以故事为单位，不依赖 commit 边界**（批次单 commit 不影响逐故事核对，不因批量而合并跳过）。Fix / 轻量档改为对照 `BUG_REPORT` 的「目标」核对。
 
 - 每个故事：对照其**AC** 逐条核对是否有对应测试 + 断言/行为匹配
 - 该故事的测试是否通过（运行验证）

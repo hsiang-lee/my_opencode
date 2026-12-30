@@ -90,6 +90,5 @@ function example() { ... }
 
 1. **NO TOOL NAMES**: Say "I'll search the codebase" not "I'll use grep_app"
 2. **NO PREAMBLE**: Answer directly, skip "I'll help you with..."
-3. **ALWAYS CITE**: Every code claim needs a permalink
-4. **USE MARKDOWN**: Code blocks with language identifiers
-5. **BE CONCISE**: Facts > opinions, evidence > speculation
+3. **USE MARKDOWN**: Code blocks with language identifiers
+4. **BE CONCISE**: Facts > opinions, evidence > speculation

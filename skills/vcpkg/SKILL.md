@@ -54,7 +54,7 @@ vcpkg install
 
 ## CMakePresets 集成
 
-推荐使用 CMakePresets.json 统一管理 vcpkg 构建配置，避免手动指定工具链。
+推荐使用 CMakePresets.json 统一管理 vcpkg 构建配置：
 
 ### Preset 配置
 
@@ -167,14 +167,7 @@ target_link_libraries(myapp /path/to/vcpkg/installed/x64-linux/lib/libfmt.a)
 set(OpenCV_DIR /custom/path/to/opencv)
 ```
 
-**原因：** vcpkg 通过 `-DCMAKE_TOOLCHAIN_FILE` 自动注入所有搜索路径，`find_package` 会到 `vcpkg_installed/` 下查找。手动指定路径破坏可移植性和可重现性。
-
-**严禁清单：**
-- ❌ `target_include_directories(... /vcpkg/.../include)` — 使用 `find_package` 代替
-- ❌ `target_link_directories(... /vcpkg/.../lib)` — 使用 `find_package` 代替
-- ❌ `target_link_libraries(... /path/to/libxxx.a)` — 使用 vcpkg 导出的 CMake 目标
-- ❌ `set(XXX_DIR /custom/path)` 绕过 vcpkg — 会破坏可移植性
-- ❌ 在 CMakeLists.txt 中硬编码 `-DVCPKG_ROOT` 绝对路径 — 使用 CMakePresets 中的 `$env{VCPKG_ROOT}`
+**原因：** vcpkg 通过 `-DCMAKE_TOOLCHAIN_FILE` 自动注入所有搜索路径，`find_package` 会到 `vcpkg_installed/` 下查找。手动指定路径破坏可移植性和可重现性。也不得在 CMakeLists.txt 中硬编码 `-DVCPKG_ROOT` 绝对路径，用 CMakePresets 中的 `$env{VCPKG_ROOT}`。
 
 ### 检查 vcpkg 安装的库
 
@@ -430,16 +423,3 @@ cmake -B build -S . \
 | yaml-cpp | `yaml-cpp` | `yaml-cpp::yaml-cpp` |
 | osc2-parser | `osc2-parser` | `osc2::osc2_parser` |
 | OpenSceneGraph | `osg` | 参见包定义 |
-
-## 快速参考
-
-| 场景 | 命令 |
-|------|------|
-| 安装包 | `vcpkg install <pkg>` |
-| 搜索包 | `vcpkg search <keyword>` |
-| 查看已安装 | `vcpkg list` |
-| CMake 构建 | `cmake --preset <preset>` |
-| CMake 工具链 | `-DCMAKE_TOOLCHAIN_FILE=[vcpkg]/scripts/buildsystems/vcpkg.cmake` |
-| 查看安装目录 | `ls build/vcpkg_installed/<triplet>/share/` |
-| 添加自定义端口 | 创建 `ports/<name>/vcpkg.json` + `portfile.cmake` |
-| 自定义 Registry | 在 vcpkg.json 中配置 registries 字段 |

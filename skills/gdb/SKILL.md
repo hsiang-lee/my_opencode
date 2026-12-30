@@ -5,8 +5,6 @@ description: GDB debugger skill for C/C++ projects. Guides when and how to use G
 
 # GDB — C/C++ 调试器
 
-指导在适当的时机使用 GDB 进行运行时调试。不要为了用而用，要在真正需要时才启动。
-
 **核心原则：GDB 是运行时问题的分析工具，不是代码阅读工具。不需要时不要启动。**
 
 ---
@@ -122,18 +120,7 @@ gdb -q ./program
 
 ### 场景 1：段错误定位
 
-```bash
-# 如果崩溃可稳定复现
-gdb --args ./program
-(gdb) run
-# 崩溃后:
-(gdb) bt                        # 谁调用了出错代码
-(gdb) bt full                   # 带局部变量
-(gdb) frame 0                   # 到崩溃帧
-(gdb) info locals               # 哪个变量是 NULL
-(gdb) print ptr                 # 查看可疑指针
-(gdb) print *ptr                # 如果 ptr 是 NULL，这里会崩溃（确认是 NULL）
-```
+可稳定复现时按「崩溃分析流程」执行；重点看 `frame 0` 的 `info locals` 与可疑指针 `print *ptr`（确认 NULL）。
 
 ### 场景 2：查看某个变量的中间状态
 

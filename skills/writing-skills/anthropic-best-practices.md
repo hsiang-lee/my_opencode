@@ -732,8 +732,6 @@ Guide Claude through decision points:
 4. **Write minimal instructions**: Create just enough content to address the gaps and pass evaluations
 5. **Iterate**: Execute evaluations, compare against baseline, and refine
 
-This approach ensures you're solving actual problems rather than anticipating requirements that may never materialize.
-
 **Evaluation structure**:
 
 ```json  theme={null}
@@ -1090,13 +1088,7 @@ reader = PdfReader("file.pdf")
 
 ## Technical notes
 
-### YAML frontmatter requirements
-
-The SKILL.md frontmatter requires `name` (64 characters max) and `description` (1024 characters max) fields. See the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview#skill-structure) for complete structure details.
-
-### Token budgets
-
-Keep SKILL.md body under 500 lines for optimal performance. If your content exceeds this, split it into separate files using the progressive disclosure patterns described earlier. For architectural details, see the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview#how-skills-work).
+See the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview#skill-structure) for frontmatter requirements and [How Skills work](/en/docs/agents-and-tools/agent-skills/overview#how-skills-work) for the architecture behind progressive disclosure and token budgets.
 
 ## Checklist for effective Skills
 

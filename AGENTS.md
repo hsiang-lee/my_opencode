@@ -19,7 +19,7 @@
 
 判据重叠按上表顺序；场景不符即停，不「先做一点看看」。
 
-无测试不构成独立场景：改动点缺覆盖时，由所在场景（Fix / Feature / story-executor）自己补安全网后继续，不转交、不停下。
+无测试不构成独立场景：由所在场景自己补安全网，不转交、不停下。
 
 ## 档位判定（Feature 入口）
 
@@ -39,7 +39,7 @@
 | Fix                                          | 场景 1：bug 修复                                       | Tab                                                 |
 | qa-executor                                   | 前端探索测试                                           | Tab                                                 |
 | story-writer                                 | 决策确认后产出 Epic + 故事清单                         | `Task("story-writer", ...)`                         |
-| story-executor                               | 逐故事 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN（无覆盖时在覆盖门前自己补测试） | `Task("story-executor", ...)`                       |
+| story-executor                               | 逐故事 TDD（无覆盖先补测试，不转交不阻塞）             | `Task("story-executor", ...)`                       |
 | code-reviewer                                | 实现完成后独立审查（profile=feature）                 | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                               | `Task("branch-finisher", ...)`                      |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 复杂调试与架构咨询         | `@metis / @momus / @explore / @librarian / @oracle` |
@@ -85,10 +85,9 @@ Task(agent, "描述",
 
 ## 注释
 
-- **代码必须自解释。只有代码本身无法表达、且这条隐含信息必须留下时，才允许写注释；否则坚决不写。**
+- **代码必须自解释：先靠命名和结构表达；只有代码无法表达、且这条隐含信息必须留下时，才允许写注释。**
 - 唯一允许的内容：为什么这样做——外部约束、协议要求、踩过的坑、非显然的取舍。
 - 禁止：复述代码、解释参数和类型、描述显而易见的控制流、给函数写功能说明。
-- 顺序固定：先靠命名和结构让代码自解释；仍然表达不了，才写注释。
 - 违反上面的禁止项 = 缺陷，删掉。
 
 ## 封装

@@ -47,7 +47,7 @@ description: Use when clarifying requirements, exploring design approaches, or p
 
 提出 **2-3 个方案**，每个含：描述 / 优势 / 劣势，并按 开发时间 · 复杂度 · 维护成本 · 风险 四维对比。
 
-**YAGNI：** 删除不必要功能，MVP 优先。抽象时机 = 同一坏味道第三次重复（Rule of Three）；模式引入的 YAGNI 三问唯一来源见 `design/SKILL.md`，本文件不复制。
+**YAGNI：** 删除不必要功能，MVP 优先。抽象时机 = 同一变化/重复第三次出现（Rule of Three）。
 
 ---
 
@@ -81,10 +81,8 @@ description: Use when clarifying requirements, exploring design approaches, or p
 | 对外接口 + 前置/后置/不变式 | ✅ 必需（唯一的前置设计） |
 | 关键选择 + 理由 | ✅ 必需（含范式结论「已定 / 未定」；判定细则见 functional skill） |
 | 错误语义 / 边界 | ✅ 必需 |
-| **类怎么拆、组件划分、模式选型** | ❌ 不进——留 REFACTOR 由测试压力逼出 |
+| **类怎么拆、组件划分、模式选型** | ❌ 不进决策清单——结构由 executor 故事级设计步骤 D1 决定 |
 | 数据流细节 | ⚠️ 仅在影响契约时写一句 |
-
-**红线**：把类结构写进决策清单 = 预设设计，删除。
 
 ### 契约怎么写（DbC 口径）
 

@@ -58,7 +58,7 @@ permission:
 - `test_data` 中已记录的路径直接复用；本次新给的测试数据路径用 `bash` 写回 `test_data`（键名按用途，如 `accounts` / `fixtures`），并回显"已记录"。密码、token 等敏感值不写盘
 - `playwright_browser_navigate` 打开目标，确认可达
 - 锁定 `playwright_browser_resize` 到配置的 viewport；`playwright_browser_emulate_media` 锁定 colorScheme
-- 执行登录。凭据只在本会话使用，**不写盘、不回显密码**
+- 执行登录（凭据规则见「安全铁律」）
 - 登录后 `playwright_browser_storage_state` 保存到 `docs/qa/.auth/storage.json`（已 gitignore），后续复用
 - 基线检查：首页不得有 pageerror / console error；有就先报告环境问题，再继续
 
@@ -163,7 +163,6 @@ permission:
 | S4 建议 | 可访问性、文案、轻微视觉/一致性问题 |
 
 **防误报**：
-- 同环境复现 2 次，排除模型点歪
 - 视觉判断必须锁 viewport / DPR / 主题，报告里写明实际值
 - 三方 SDK 的 console error 单独标注，不混入产品缺陷
 - flaky 不算 fail，单独列出

@@ -76,18 +76,12 @@ git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
 
 ### 选项 1：推送并创建 PR
 
-**审查认定规则（不重复审查）：**
-
+**HARD GATE（选项 1 前置）:**
 - 本次变更来自 Feature / Fix → 审查已在其流程内完成，**直接建 PR**，不重新 dispatch code-reviewer
-- 从任意流程直接进入本 agent、且无审查记录 → 先 dispatch code-reviewer
-
-**HARD GATE: 无审查记录且未 dispatch → 禁止创建 PR。**
-
-**HARD GATE: 工作区不干净（`git status --porcelain` 非空）→ 禁止推送，先提交。**
-
-**HARD GATE: 已存在同分支 PR（`gh pr list --head <branch>`）→ 复用链接，不重复创建。**
-
-**HARD GATE: 实现流程尚未走到收尾（Feature Step 6 / Fix Step 5）→ 拒绝。不要为“让 CI 先跑着”提前建 PR——CI 跑的是未完成的代码。**
+- 从任意流程直接进入本 agent、且无审查记录 → 先 dispatch code-reviewer；无审查记录且未 dispatch → 禁止创建 PR
+- 工作区不干净（`git status --porcelain` 非空）→ 禁止推送，先提交
+- 已存在同分支 PR（`gh pr list --head <branch>`）→ 复用链接，不重复创建
+- 实现流程尚未走到收尾（Feature Step 6 / Fix Step 5）→ 拒绝。不要为“让 CI 先跑着”提前建 PR——CI 跑的是未完成的代码
 
 ```bash
 # Step 1: 确认审查记录（流程内已审 / 无记录则先 dispatch）
