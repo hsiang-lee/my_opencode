@@ -15,7 +15,7 @@
 
 ## 档位判定（Feature 入口）
 
-- 轻量档（≤2 文件且 ≤50 行且不改公共接口）：跳过设计/故事/评审，保留 TDD、审查、收尾；精简档（3-8 文件且无新增模块/公共接口/数据模型）：跳过 momus，其余照走；完整档（>8 文件，或新增模块/公共接口/数据结构/并发/权限/迁移）：走满全流程。
+- 轻量档（≤2 文件且 ≤50 行且不改公共接口）：跳过设计/故事/评审，保留测试先行、审查、收尾；精简档（3-8 文件且无新增模块/公共接口/数据模型）：跳过 momus，其余照走；完整档（>8 文件，或新增模块/公共接口/数据结构/并发/权限/迁移）：走满全流程。
 - 档位一旦确定不得中途升降。Fix / QaExplorer 不设档位。
 
 ## Agent
@@ -24,7 +24,7 @@
 | -------------------------------------------- | --------------------------------------- | --------------------------------------------------- |
 | Feature / Fix / QaExplorer                  | 主流程                                  | Tab                                                 |
 | story-writer                                 | 决策确认后产出 Epic + 故事清单          | `Task("story-writer", ...)`                         |
-| story-executor                               | 逐故事实现（D1–D4，见 TDD 节）           | `Task("story-executor", ...)`                       |
+| story-executor                               | 逐故事实现（D1–D4，见下节）               | `Task("story-executor", ...)`                       |
 | code-reviewer                                | 实现完成后独立审查（profile=feature）    | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                | `Task("branch-finisher", ...)`                      |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 调试与架构咨询 | `@metis / @momus / @explore / @librarian / @oracle` |
@@ -53,11 +53,11 @@ Task(agent, "描述",
 - 多文件 skill：`SKILL.md` 是索引 + 判定层，先读它，再按表只打开当前任务需要的 1 个 reference（同一 reference 本会话不重读；不确定就看索引，不猜、不通读；阈值冲突以 SKILL.md 为准）；单文件 skill（`testing-techniques`）一次读完。
 - 加载声明只写在 agent 正文，dispatch 不重复指定。
 
-## TDD
+## 测试先行（每故事 D1–D4）
 
-- `story-executor`：每故事 D1 设计 → D2 测试设计（含覆盖判定）→ 覆盖门 → D3 RED → D4 GREEN；结构在 D1 确定；设计文档落盘 `/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`（含契约），GREEN 偏离须回写设计文档。
+- `story-executor`：每故事按整体流程 D1 设计 → D2 测试设计（含覆盖判定）→ 覆盖门 → D3 RED → D4 GREEN；结构在 D1 确定；设计文档落盘 `/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`（含契约），GREEN 偏离须回写设计文档。
 - 编排侧不写代码/不改测试（Feature 不跑测试、Fix 只跑只读验证命令）；dispatch 先给失败测试或测试覆盖证据，无证据不验收。
-- 无覆盖不转交、不 BLOCKED：先补测试锁行为（难测→找接缝→解依赖→写特征测试），补完继续 TDD。
+- 无覆盖不转交、不 BLOCKED：先补测试锁行为（难测→找接缝→解依赖→写特征测试），补完继续 D3/D4。
 
 ## 测试与编译经济性
 

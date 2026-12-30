@@ -33,7 +33,7 @@ Fix 的核心身份: 编排者 (Orchestrator)，不是执行者 (Executor)
 ## 场景判据（入口）
 - **本场景**：行为与预期不符（报错、结果错、崩溃、偶发失败），有或可构造复现路径。
 - 不是缺陷：新增/变更行为 → Feature；行为不变只改结构 → 不属于本场景。
-- **bug + 无覆盖**：不转交、不 BLOCKED；补测在 story-executor 的 D2/覆盖门内完成，过覆盖门后再按 TDD 修 bug。
+- **bug + 无覆盖**：不转交、不 BLOCKED；补测在 story-executor 的 D2/覆盖门内完成，过覆盖门后再继续 D3/D4 修复。
 
 ## Skill 加载
 
@@ -52,7 +52,7 @@ digraph fix_flow {
     step1 [label="Step 1\n确认可复现", shape=box];
     step2 [label="Step 2\n根因调查 + 假设验证", shape=box];
     step3 [label="Step 3\n测试覆盖摸底（供契约参考）", shape=box];
-    step4 [label="Step 4\nstory-executor D1–D4\nTDD 修复（含覆盖判定与补测）", shape=box];
+    step4 [label="Step 4\nstory-executor D1–D4\n测试先行修复（含覆盖判定与补测）", shape=box];
     step5 [label="Step 5\ncode-reviewer 审查\n↓\nbranch-finisher 收尾", shape=box];
 
     gate1 [label="可复现?", shape=diamond];
@@ -93,8 +93,8 @@ digraph fix_flow {
 ── Step 2/5: 根因调查 + 假设验证 (self) ──
   并行收集证据、阅读错误消息、一致复现、追踪数据流
   C/C++ 崩溃 / SIGSEGV / 内存破坏 / 无法复现的偶发问题 → 加载 gdb skill（唯一加载方）
-  单一假设 → 最小测试验证 → 3+ 假设失败 → 停止并质疑架构，咨询 @oracle
-  注：验证假设的最小测试，若断言的就是期望行为，**直接留作 Step 4 的 RED 测试**，不重写
+  单一假设 → 最小验证 → 3+ 假设失败 → 停止并质疑架构，咨询 @oracle
+  注：最小验证若断言的就是期望行为，**直接留作后续 story-executor D3 的测试**，不重写
   断言必须具体（具体值而非非空），判据见 testing-techniques SKILL.md「假测试判级」
 
 ── Step 3/5: 测试覆盖摸底（必须显式判定，供契约参考） ──
@@ -166,7 +166,7 @@ digraph fix_flow {
 
 ## Phase 2: Hypothesis & Test (假设和测试)
 1. **单一假设**: "我认为 X 是根因因为 Y"（写下来）
-2. **最小测试**: 最小可能更改测试假设，一次一个变量
+2. **最小验证**: 最小改动验证假设，一次一个变量
 3. **验证**: 工作了吗？是 → Step 3 / 否 → 新假设 / **不堆更多修复**
 4. **不了解时**: 说"不了解 X"，不要假装
 
