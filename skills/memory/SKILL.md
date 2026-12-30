@@ -48,6 +48,7 @@ python3 skills/memory/scripts/mem.py <command> ...
 ## 写（沉淀）
 
 - 阶段收尾批量写**一条** `messages`：自然语言事实，`infer=true` 由服务端去重；单条 ≤512 token；只写结论与路径，不灌原文/大段日志。
+- 写前先 search/list 查重：已有内容跳过，只写新增/未写部分。
 - `index-state` 用 `infer=false`，并写 `last_commit=HEAD`。
 - 仓库内事实 → `repo`；工具坑/通用规范/通用模式 → `global`（带来源 repo/tags）；拿不准写 `repo`。
 

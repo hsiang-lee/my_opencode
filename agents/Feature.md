@@ -191,7 +191,7 @@ digraph feature_flow {
   只做最小决策，不预选模式；结构由 executor 故事级设计步骤（D1）产出，不写入故事文档
   展示给用户
   HARD GATE: 用户明确确认决策（未回复 = 停在此步）
-  决策确认后 dispatch memory write（不阻塞）:
+  决策确认后 dispatch memory write（不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）:
     Task(memory, "记录本次决策", "mode=write; scope=repo; repo=<仓库根目录名>; kind=decision; source=decision; message=[决策摘要]")
 
 ── Step 2/6: 编写用户故事 ──
@@ -251,7 +251,7 @@ digraph feature_flow {
   Output: 合并/PR/保持/丢弃
   Dispatch: branch-finisher
   Task: "Finish branch"
-  记忆回写: 由 branch-finisher 收尾时 dispatch memory distill 写回（失败不阻塞）
+  记忆回写: 由 branch-finisher 收尾时 dispatch memory distill 写回（失败不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）
   注: 创建 PR 前确保 code-reviewer 审查通过
   汇报: 按 `reporting` skill —— 结果 + PR 链接 + 需要用户做的事；不贴 diff 统计与文件清单
 ```

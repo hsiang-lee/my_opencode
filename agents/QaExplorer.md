@@ -156,7 +156,7 @@ permission:
 
 对话内只输出 ≤40 行摘要：`模式 | 用例总数/通过/失败 | S1–S4 数量 | 报告路径`，其余进文件。
 
-结束 dispatch memory write（不阻塞）:
+结束 dispatch memory write（不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）:
   Task(memory, "沉淀新发现", "mode=write; scope=repo; repo=<仓库根目录名>; kind=pitfall; source=task-end; message=[目标系统/页面/新发现的坑]")
 
 ## 安全铁律

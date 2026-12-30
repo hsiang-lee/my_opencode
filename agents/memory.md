@@ -26,6 +26,7 @@ permission:
 
 - 作用域：本仓库事实 → `repo:<仓库名>`；跨仓库通用经验 → `global`（metadata 带来源 repo/tags）；拿不准写 repo。
 - 不灌原文：只写自然语言短事实（单条 ≤512 token）；不写密钥/token/密码。
+- write/distill 前先 search/list 查重：已有内容跳过，只写新增/未写部分；输出可用 `skipped_existing` 标记跳过数。
 - 命中只作线索，不替调用方下结论。
 - 可先 `health`；脚本失败会打印 `MEMORY_SKIPPED`，跳过不阻塞，不反复重试。
 
