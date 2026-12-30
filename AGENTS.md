@@ -39,7 +39,7 @@
 | Fix                                          | 场景 1：bug 修复                                       | Tab                                                 |
 | QAExplorer                                   | 前端探索测试                                           | Tab                                                 |
 | story-writer                                 | 决策确认后产出 Epic + 故事清单                         | `Task("story-writer", ...)`                         |
-| story-executor                               | 逐故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN（无覆盖时自己补安全网） | `Task("story-executor", ...)`                       |
+| story-executor                               | 逐故事 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN（无覆盖时在覆盖门前自己补测试） | `Task("story-executor", ...)`                       |
 | code-reviewer                                | 实现完成后独立审查（profile=feature）                 | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                               | `Task("branch-finisher", ...)`                      |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 复杂调试与架构咨询         | `@metis / @momus / @explore / @librarian / @oracle` |
@@ -71,9 +71,9 @@ Task(agent, "描述",
 
 ## TDD
 
-- 执行侧：`story-executor`（每故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN；结构在 D1 确定，不设独立重构阶段）。
+- 执行侧：`story-executor`（每故事 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN；结构在 D1 确定，不设独立重构阶段）。
 - 每故事设计文档落盘 `/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`，含契约与 D2/D4 反思记录；GREEN 偏离设计必须回写并重跑 D2。
-- 编排侧不写代码、不改测试；Feature 不跑测试；Fix 只跑只读验证命令。dispatch 先给失败测试或安全网证据，无证据不验收。
+- 编排侧不写代码、不改测试；Feature 不跑测试；Fix 只跑只读验证命令。dispatch 先给失败测试或测试覆盖证据，无证据不验收。
 - 无测试不转交、不 BLOCKED：先补测试锁行为（难测则找接缝→解依赖→写特征测试），补完继续 TDD。
 
 ## 测试与编译经济性

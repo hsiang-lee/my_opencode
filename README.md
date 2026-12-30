@@ -46,7 +46,7 @@ Tab 切换:
 | Agent | 功能 |
 |-------|------|
 | story-writer | 用户故事：Epic 契约 + [story]/[enabler] + AC + 批次标注，不写结构设计 |
-| story-executor | 逐故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN + 批次单 commit；既有遗留代码缺覆盖时自己补安全网（能直接写测试就直接补；难测则找接缝→解依赖→写特征测试） |
+| story-executor | 逐故事 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN + 批次单 commit；待写或修改的代码必须有测试覆盖（已有覆盖直接复用 / 严重问题重设计 / 无覆盖补测试——能直接写就直接补；难测则找接缝→解依赖→写特征测试） |
 | code-reviewer | 按批次 SHA 区间审查：假测试 + 设计文档对照 + 清洁度 |
 | branch-finisher | 分支收尾 |
 | explore / librarian | 代码库搜索 / 外部研究 |

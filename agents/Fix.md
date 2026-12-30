@@ -149,7 +149,8 @@ digraph fix_flow {
     Task: "Fix [bug] per fix investigation"
     （skill 加载由 story-executor 自身声明；Fix 按轻量档契约派发）
     契约（轻量档）: 目标（期望行为 + 复现）/ 范围（根因 file:line + 允许触碰文件）/ 测试计划（RED）/ 明确不做 / SHA 基线 / 测试命令
-    每故事按 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN 执行（Fix 同样必须走设计步骤；设计文档 `/tmp/opencode/<repo>/<日期>-fix-<issue或slug>.md`）；结构在 D1 确定，不设独立重构阶段
+    每故事按 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN 执行（Fix 同样必须走设计步骤；设计文档 `/tmp/opencode/<repo>/<日期>-fix-<issue或slug>.md`）；结构在 D1 确定，不设独立重构阶段
+    返还证据: 报告注明「目标代码测试状态：有覆盖 <文件:行> / 原无覆盖→已补测试 <文件:行>（直接补 / 难测→接缝+解依赖+特征测试）/ 新增代码」
 
   [B] 无覆盖:
     自己补安全网（不转交、不 BLOCKED）—— 由 story-executor 执行：
@@ -157,7 +158,8 @@ digraph fix_flow {
       安全网全绿后回到 [A] 按 TDD 写 RED 修 bug。
       结构与语义 commit 必须分离（解依赖 / 补测单独 commit）。
     契约: 目标（期望行为 + 复现）/ 范围（根因 file:line）/ 测试计划（先补安全网，再给失败 RED）/ 明确不做 / SHA 基线 / 测试命令；补测判定（直接补 / 难测→接缝+解依赖+特征测试）
-    每故事同样走 D0–D6（含 D1–D4 设计/测试设计/反思），由 story-executor 按其自身流程执行
+    每故事同样走 D1–D6（含 D1–D4 设计/测试设计/反思 + 覆盖门），由 story-executor 按其自身流程执行
+    返还证据: 报告注明「目标代码测试状态：有覆盖 <文件:行> / 原无覆盖→已补测试 <文件:行>（直接补 / 难测→接缝+解依赖+特征测试）/ 新增代码」
 
 ── Step 5/5: 审查 & 收尾 ──
   Dispatch: code-reviewer
@@ -242,7 +244,7 @@ digraph fix_flow {
 
 模板与反模式见 `AGENTS.md`「Subagent 状态处理与 dispatch 模板」。
 
-每个 Step 开始前打印 `── Step N/5: [阶段] ──`。可并行的必须并行。Step 4 内每故事 D0–D6 由 executor 按自身流程执行。
+每个 Step 开始前打印 `── Step N/5: [阶段] ──`。可并行的必须并行。Step 4 内每故事 D1–D6 由 executor 按自身流程执行。
 
 ---
 
