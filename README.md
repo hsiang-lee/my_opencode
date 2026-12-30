@@ -46,7 +46,7 @@ Tab 切换:
 | Agent | 功能 |
 |-------|------|
 | story-writer | 用户故事：Epic 契约 + [story]/[enabler] + AC + 批次标注，不写结构设计 |
-| story-executor | 逐故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN + 批次单 commit；既有遗留代码缺覆盖时自己补安全网（能直接写测试就直接补；难测才用 legacy-code） |
+| story-executor | 逐故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN + 批次单 commit；既有遗留代码缺覆盖时自己补安全网（能直接写测试就直接补；难测则找接缝→解依赖→写特征测试） |
 | code-reviewer | 按批次 SHA 区间审查：假测试 + 设计文档对照 + 清洁度 |
 | branch-finisher | 分支收尾 |
 | explore / librarian | 代码库搜索 / 外部研究 |
@@ -62,12 +62,11 @@ Tab 切换:
 | brainstorm | Feature Step 1（唯一加载方） | 设计探索：开放提问 + 复述确认、方案对比、决策清单输出（契约 + 关键选择，不含结构设计）；完整档定稿前做 Builder Check |
 | design | Feature Step 1, code-reviewer, story-executor（每故事常驻） | 索引层（决策顺序 / YAGNI 闸门 / 自检）+ references/（GRASP 9、SOLID+包原则、DbC、GoF 23、分析模型 UML）按需读 |
 | testing-techniques | story-executor, code-reviewer | 单文件：假测试判级表 + 四属性 + AAA/命名/边界/参数化 + 替身 + 夹具 |
-| legacy-code | code-reviewer, Feature/Fix/story-executor（难测时条件加载） | 遗留代码补测试：找接缝 → 解依赖 → 写特征测试，再改行为（单文件） |
 | reporting | Feature, Fix, QAExplorer, branch-finisher | 面向人类的汇报/请示：结论先行、决策前置、不填空模板；禁止转发子 agent 内部报告 |
 | functional | code-reviewer, story-executor | 索引层（范式选型 / 反 FP 闸门 / 评审 16 项）+ references/（构建块 C++&Rust、FP↔OO、错误处理、性能）按需读 |
 | gdb | Fix（根因是崩溃 / 内存破坏时） | GDB 调试：崩溃分析、运行时变量、core dump |
 | onnx | 按需（解析 / 理解 .onnx 模型） | `onnx_describe.py` 结构转文本 + 深挖配方（算子直方图、子图、动态维、权重） |
-| init-deep / gh-pr / glab / issue-master / writing-skills / qnx / vcpkg / mull | 按需 | 见各自 SKILL.md |
+| init-deep / gh-pr / glab / issue-master / writing-skills / vcpkg | 按需 | 见各自 SKILL.md |
 
 ### 新旧对照
 
@@ -119,7 +118,7 @@ Subagent depth limit reached (1)
 
 ### Fix (bug)
 
-Tab 切到 Fix，给出复现步骤。根因调查后判定覆盖：有测试 → story-executor 按 TDD 修复；无测试 → Fix 自己补安全网（能直接写测试就直接补；难测才用 legacy-code：接缝 → 解依赖 → 写特征测试），补完继续 TDD 修复。
+Tab 切到 Fix，给出复现步骤。根因调查后判定覆盖：有测试 → story-executor 按 TDD 修复；无测试 → Fix 自己补安全网（能直接写测试就直接补；难测则找接缝 → 解依赖 → 写特征测试），补完继续 TDD 修复。
 
 ### Feature (行为变更)
 
@@ -149,11 +148,10 @@ Tab 切到 Feature，描述功能。入口先定档位：轻量档跳过设计/�
 ├── skills/
 │   ├── brainstorm/SKILL.md
 │   ├── design/SKILL.md + references/*.md
-│   ├── legacy-code/SKILL.md
 │   ├── testing-techniques/SKILL.md
 │   ├── reporting/SKILL.md
 │   ├── functional/SKILL.md + references/*.md
-│   └── ...（gdb / init-deep / gh-pr / glab / issue-master / mull / qnx / vcpkg / writing-skills）
+│   └── ...（gdb / init-deep / gh-pr / glab / issue-master / vcpkg / writing-skills）
 ├── opencode.json        # experimental.subagent_depth = 2（story-executor → oracle 必需）
 └── AGENTS.md
 ```
