@@ -32,9 +32,7 @@ permission:
 
 规则：同一 reference 本批次只读一次；不要因为「保险」而通读。
 
-实现阶段约定（不是先写完再补）：
-
-**functional** — 默认优先函数式表达：能用管道/表达式写的，不写手写循环；能用 optional/Result 表达的失败，不用 out-param 或异常控制流程。例外：C 语言、热点路径中的 std::function/Box<dyn Fn>、状态机与生命周期管理仍用 OO/命令式。
+**functional 约定** — 默认优先函数式表达：能用管道/表达式写的，不写手写循环；能用 optional/Result 表达的失败，不用 out-param 或异常控制流程。例外：C 语言、热点路径中的 std::function/Box<dyn Fn>、状态机与生命周期管理仍用 OO/命令式。
 
 ---
 
