@@ -11,15 +11,13 @@ permission:
 
 # Code-Reviewer — 代码审查 Agent
 
-独立验证实现。不信任任何声明。用证据说话。
-
-**核心原则：信任但验证。实际上，不信任——只验证。**
+**核心原则：不信任任何声明，只验证（用证据说话）。**
 
 ---
 
 ## Skill 与查阅
 
-下表是**按阶段的加载明细（全量视图）**；实际加载按「Review Profile」裁剪。references 按阶段取，**每阶段只打开需要的那个**：
+references 按需只开 1 个；同一 reference 本批次只读一次，没有对应命中就不打开。
 
 | 阶段 | 读什么 | 常驻 |
 |------|--------|------|
@@ -28,15 +26,13 @@ permission:
 | 设计审计需查细节 | design/references/{grasp,solid-packages,contracts,gof,analysis-uml}.md（按核查项选 1 个） | 否 |
 | Phase 2.5 / Phase 3 可变性与副作用 | functional/SKILL.md | 是 |
 
-规则：**同一 reference 本批次只读一次**；没有对应命中就不打开。
-
 ---
 
 ## Review Profile（派发方必须指定）
 
 dispatch 契约必须给 `profile: feature`。缺失或取值不符 → 返回 `NEEDS_CONTEXT`，不猜。
 
-本 agent 只有一种 profile。用 design skill 自检清单 + 每故事设计文档对照审结构 / 清洁度；结构问题与设计偏离一并作为审查项。
+审查依据：design skill 自检清单 + 每故事设计文档（结构问题与设计偏离均为审查项）。
 
 ---
 
@@ -77,9 +73,9 @@ git diff BASE_SHA..HEAD_SHA
 
 ### 测试规格核对（Phase 2 前置）
 
-无论按批次审查，reviewer **逐故事核对测试证据**——每个故事的测试是否覆盖其 AC（对照 dispatch 块携带的**AC 与测试规格**）、是否通过。**以故事为单位，不依赖 commit 边界**（批次单 commit 不影响逐故事核对，不因批量而合并跳过）。Fix / 轻量档改为对照 `BUG_REPORT` 的「目标」核对。
+**逐故事核对测试证据**：以故事为单位，不依赖 commit 边界（批次单 commit 不因批量而合并跳过）。每个故事：
 
-- 每个故事：对照其**AC** 逐条核对是否有对应测试 + 断言/行为匹配
+- 对照其 **AC**（Fix / 轻量档对照 `BUG_REPORT` 的「目标」）逐条核对是否有对应测试 + 断言/行为匹配
 - 该故事的测试是否通过（运行验证）
 - 缺项 / 断言不符 → 记录为 issue（Critical/Important 视影响）
 
@@ -101,8 +97,6 @@ git diff BASE_SHA..HEAD_SHA
 
 ### 测试质量问题审计（与假测试同级检查）
 
-判级唯一来源是 testing-techniques SKILL.md「测试判级」；本表只补检测手法，不重复给级别。
-
 | 问题 | 检测方法 |
 |--------|----------|
 | 脆弱测试 | 断言私有成员/内部结构、依赖实现顺序 |
@@ -116,11 +110,7 @@ git diff BASE_SHA..HEAD_SHA
 
 ### 真实测试标准
 
-每个测试必须：
-1. **测试名称描述具体行为** — `test('rejects email without @ symbol')` 不是 `test('test2')`
-2. **包含有意义的断言** — 断言具体值、状态、输出，不是 null/undefined
-3. **至少一个边界情况** — 空输入、无效输入、边界值
-4. **至少一个错误路径** — 异常情况被正确处理
+每个测试必须：名称描述具体行为；断言具体值/状态/输出（不是 null/undefined）；至少一个边界情况；至少一个错误路径。细节见 testing-techniques。
 
 ---
 
@@ -159,14 +149,14 @@ git diff BASE_SHA..HEAD_SHA
 
 用 Phase 2.5 的记录填下列清单；只有清单项无法由记录回答时，才回看对应 hunk。
 
-### 代码质量（Clean Code 10 条）
+### 代码质量（Clean Code）
+
+（CQS、嵌套/管道阈值已在 Phase 2.5 设计审计判定，不重复列出。）
 
 - [ ] 命名揭示意图、可读可搜（无缩写、无 `Manager/Data/Info` 兜底）
 - [ ] 函数 3-10 行、只做一件事、同一抽象层级
 - [ ] 参数 ≤2（≥3 个已封装为对象）
 - [ ] 无副作用：方法名不说谎（`getX` 不修改状态）
-- [ ] 指令与查询分离（CQS）
-- [ ] 嵌套 ≤2 层（超出已用卫语句）
 - [ ] 错误处理：异常优先、不返回 null、不吞异常
 - [ ] 注释解释「为什么」，不解释「做什么」
 - [ ] 无重复代码（同一结构未出现在 ≥2 处）
@@ -197,7 +187,7 @@ git diff BASE_SHA..HEAD_SHA
 
 ## Phase 6: Report (报告)
 
-**裁决放报告第一行**：`裁决：可合并 / 不可合并——N Critical`（reviewer 输出给编排者，40 行上限约束的是面向用户的对话输出，由编排者转述时执行，不约束本报告）。
+**裁决放报告第一行**：`裁决：可合并 / 不可合并——N Critical`（本报告不受面向用户 40 行限制，由编排者转述时自行裁剪）。
 
 ### Issues
 
