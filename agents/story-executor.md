@@ -25,7 +25,7 @@ permission:
 
 ## Skill 与查阅
 
-RED→GREEN 的判定标准在本 agent 正文，不依赖外部 skill。外部内容按下表取，**先读 SKILL.md，再按索引打开 1 个 reference**：
+外部内容按下表取，**先读 SKILL.md，再按索引打开 1 个 reference**：
 
 | 时机 | 读什么 | 常驻 |
 |------|--------|------|
