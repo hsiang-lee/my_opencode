@@ -19,8 +19,6 @@
 
 判据重叠按上表顺序；场景不符即停，不「先做一点看看」。
 
-无测试不构成独立场景：由所在场景自己补安全网，不转交、不停下。
-
 ## 档位判定（Feature 入口）
 
 | 档位   | 判据                                                 | 效果                                     |
@@ -35,11 +33,11 @@
 
 | Agent                                        | 用途                                                   | 调用                                                |
 | -------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------- |
-| Feature                                      | 场景 2：行为变更                                       | Tab                                                 |
-| Fix                                          | 场景 1：bug 修复                                       | Tab                                                 |
-| qa-executor                                   | 前端探索测试                                           | Tab                                                 |
+| Feature                                      | 行为变更                                               | Tab                                                 |
+| Fix                                          | bug 修复                                               | Tab                                                 |
+| qa-executor                                  | 前端探索测试                                           | Tab                                                 |
 | story-writer                                 | 决策确认后产出 Epic + 故事清单                         | `Task("story-writer", ...)`                         |
-| story-executor                               | 逐故事 TDD（无覆盖先补测试，不转交不阻塞）             | `Task("story-executor", ...)`                       |
+| story-executor                               | 逐故事实现（D1–D6，见 TDD 节）                        | `Task("story-executor", ...)`                       |
 | code-reviewer                                | 实现完成后独立审查（profile=feature）                 | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                               | `Task("branch-finisher", ...)`                      |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 复杂调试与架构咨询         | `@metis / @momus / @explore / @librarian / @oracle` |
@@ -71,10 +69,9 @@ Task(agent, "描述",
 
 ## TDD
 
-- 执行侧：`story-executor`（每故事 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN；结构在 D1 确定，不设独立重构阶段）。
-- 每故事设计文档落盘 `/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`，含契约与 D2/D4 反思记录；GREEN 偏离设计必须回写并重跑 D2。
-- 编排侧不写代码、不改测试；Feature 不跑测试；Fix 只跑只读验证命令。dispatch 先给失败测试或测试覆盖证据，无证据不验收。
-- 无测试不转交、不 BLOCKED：先补测试锁行为（难测则找接缝→解依赖→写特征测试），补完继续 TDD。
+- `story-executor`：每故事 D1 设计 → D2 反思 → D3 测试设计（含覆盖判定）→ D4 反思 → 覆盖门 → D5 RED → D6 GREEN；结构在 D1 确定；设计文档落盘 `/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`（含契约与 D2/D4 反思），GREEN 偏离须回写并重跑 D2。
+- 编排侧不写代码/不改测试（Feature 不跑测试、Fix 只跑只读验证命令）；dispatch 先给失败测试或测试覆盖证据，无证据不验收。
+- 无覆盖不转交、不 BLOCKED：先补测试锁行为（难测→找接缝→解依赖→写特征测试），补完继续 TDD。
 
 ## 测试与编译经济性
 
@@ -92,9 +89,8 @@ Task(agent, "描述",
 
 ## 封装
 
-- 封装 = 把调用方的职责搬进归属类，不是改访问修饰符。先审计调用方在做什么，再决定职责搬去哪。
-- 禁止把 `pub` / `public` 字段机械改为私有再批量生成 1:1 getter/setter 充当"封装完成" → 未完成，审查打回。
-- getter/setter 不是禁物：只读查询、受控修改、边界/框架要求可以有；每个访问器要回答"为什么需要这个访问/操作"，而不是"原来能访问所以继续能访问"。
+- 封装 = 把调用方职责搬进归属类，不是改访问修饰符或机械私有化 + 1:1 getter/setter。
+- 访问器须有语义（只读查询 / 受控修改 / 框架要求），要回答「为什么需要这个访问」，不是「原来能访问所以继续能访问」。
 
 ## 红线
 
@@ -125,7 +121,7 @@ Task(agent, "描述",
 
 - 分支：`feature|fix|hotfix/issue-{id}-{description}`；Commit 英文：`type(scope): summary`，正文只写「为什么」
 - PR 只在收尾步骤（`branch-finisher`）创建：Step 1–5 只本地 commit，**不 push、不开 PR**；推送与 PR 由收尾独占一次
-- 一个分支一个 PR：先 `gh pr list --head <branch>` 查重；已存在就复用，追加提交前先问用户
+- 一个分支一个 PR：先 `fj pr search` 查重；已存在就复用，追加提交前先问用户
 - PR 正文 ≤5 行：What / Why / `Tested: <命令> — N passed`；禁止逐文件清单与长篇论证
 
 ## ripgrep
