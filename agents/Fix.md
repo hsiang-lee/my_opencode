@@ -74,7 +74,7 @@ digraph fix_flow {
     step1 [label="Step 1\n确认可复现", shape=box];
     step2 [label="Step 2\n根因调查 + 假设验证", shape=box];
     step3 [label="Step 3\n测试覆盖分叉", shape=diamond];
-    fixA [label="Step 4A\nstory-executor TDD 修复\n(含批末扫描 + 重构)", shape=box];
+    fixA [label="Step 4A\nstory-executor TDD 修复", shape=box];
     fixB [label="Step 4B\n自补安全网（三分类）\n补完按 TDD 修复", shape=box];
     step5 [label="Step 5\ncode-reviewer 审查\n↓\nbranch-finisher 收尾", shape=box];
 
@@ -150,8 +150,7 @@ digraph fix_flow {
     Task: "Fix [bug] per fix investigation"
     （skill 加载由 story-executor 自身声明；Fix 按轻量档契约派发）
     契约（轻量档）: 目标（期望行为 + 复现）/ 范围（根因 file:line + 允许触碰文件）/ 测试计划（RED）/ 明确不做 / SHA 基线 / 测试命令
-    故事内只做 RED→GREEN，不改结构、不做重构；坏味道只在批末由三个 scout 扫描后交 refactor
-    批末扫描 + 重构: 由 story-executor 按其自身「批次协议」执行（三个 scout 并行 → 汇总去重 → refactor），Fix 不介入
+    每故事按 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN 执行（Fix 同样必须走设计步骤；设计文档 `/tmp/opencode/<repo>/<日期>-fix-<issue或slug>.md`）；结构在 D1 确定，不设独立重构阶段
 
   [B] 无覆盖:
     自己补安全网（不转交、不 BLOCKED）—— 由 story-executor 执行：
@@ -159,14 +158,14 @@ digraph fix_flow {
       安全网全绿后回到 [A] 按 TDD 写 RED 修 bug。
       结构与语义 commit 必须分离（解依赖 / 补测单独 commit）。
     契约: 目标（期望行为 + 复现）/ 范围（根因 file:line）/ 测试计划（先补安全网，再给失败 RED）/ 明确不做 / SHA 基线 / 测试命令；补测分类判定（直接补 / 难测→legacy-code）
-    批末扫描 + 重构: 同 [A]，由 story-executor 按其「批次协议」执行
+    每故事同样走 D0–D6（含 D1–D4 设计/测试设计/反思），由 story-executor 按其自身流程执行
 
 ── Step 5/5: 审查 & 收尾 ──
   Dispatch: code-reviewer
   Task: "Review bug fix (profile=feature)"
-  契约: profile=feature；输入清单（轻量档）= BUG_REPORT（目标 / 复现 / 根因 / 范围 / 测试证据）；批次 SHA 区间 = BASE_SHA..HEAD_SHA；REFACTOR_LEDGER（含 SMELL_SCAN / OPEN_ITEMS，必附）
+  契约: profile=feature；输入清单（轻量档）= BUG_REPORT（目标 / 复现 / 根因 / 范围 / 测试证据）；批次 SHA 区间 = BASE_SHA..HEAD_SHA；每故事设计文档路径 + D2/D4 反思结论（必附）
   Critical/Important → 返回对应修复路径
-  台账 OPEN_ITEMS 非空 → 逐条交用户裁决（按 `reporting` 组织：每条一句后果 + 目标，不贴台账原格式）
+  DONE_WITH_CONCERNS 疑虑 → 逐条交用户裁决（按 `reporting` 组织：每条一句后果 + 目标）
 
   Dispatch: branch-finisher
   Task: "Finish branch"
@@ -183,21 +182,21 @@ digraph fix_flow {
 5. 没有新鲜验证（修复后跑过测试）→ 禁止声称修复
 6. 目标代码无测试覆盖 → 必须先按 legacy-code/SKILL.md「安全网三分类」补安全网，补完再修 bug
 7. 解依赖与改行为 → 禁止混在同一次提交
-8. 批次报告无 `SMELL_SCAN`（批末三个 scout 未跑）→ 禁止声称修复完成
+8. executor 未给出每故事设计文档路径 / D2–D4 反思结论 / RED 证据 → 禁止声称修复完成
 9. Step 1–4 出现 `git push` / `gh pr create` → 立即停止（PR 只在 Step 5 收尾创建一次）
 10. 代码自解释优先：先改命名/结构；只有代码无法表达、且必须留下的隐含信息才写注释，否则坚决不写
 ```
 
 ### 童子军规则（限定，不夹带）
 
-顺手改坏味道必须同时满足四条，缺一不做：
+只动本次修复触及的代码；顺手发现的问题不扩大本次改动面：
 
 1. **同一函数**：只动本次修复触及的那一个函数。
 2. **有测试**：该处已有测试覆盖（或本修复的 RED 测试覆盖）。
-3. **独立 commit**：童子军改动与缺陷修复分开提交。
+3. **独立 commit**：顺手改动与缺陷修复分开提交。
 4. **≤10 行**：净改动不超过 10 行。
 
-超出任一条 → `deferred`：记入台账 `OPEN_ITEMS`（file:line + 目标：本批后续 / 另开任务），不扩大本次改动面，也不得静默丢弃；本批后续项由批末扫描统一接管。
+超出任一条 → `deferred`：记下 file:line + 目标（本批后续 / 另开任务），不夹带无关改动，也不得静默丢弃；交用户 / 另开任务。
 
 ### 用户交互暂停规则
 
@@ -244,7 +243,7 @@ digraph fix_flow {
 
 模板与反模式见 `AGENTS.md`「Subagent 状态处理与 dispatch 模板」。
 
-每个 Step 开始前打印 `── Step N/5: [阶段] ──`。可并行的必须并行。批末扫描 + 重构由 executor 在 Step 4 内完成。
+每个 Step 开始前打印 `── Step N/5: [阶段] ──`。可并行的必须并行。Step 4 内每故事 D0–D6 由 executor 按自身流程执行。
 
 ---
 

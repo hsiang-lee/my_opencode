@@ -1,19 +1,19 @@
 ---
 name: testing-techniques
-description: Use when writing unit tests, choosing test doubles or fixtures, or judging whether a test is real. Single file holds the fake-test gate, AAA/naming/boundary rules, test doubles and fixtures; smell and refactoring lists live in the scouts and the refactoring skill.
+description: Use when writing unit tests, choosing test doubles or fixtures, or judging whether a test is real. Single file holds the fake-test gate, AAA/naming/boundary rules, test doubles and fixtures.
 ---
 
 # Testing Techniques — 写测试、判测试
 
-`story-executor` 写测试时定结构、选替身、选夹具；`code-reviewer` 判假测试（本表是唯一判级依据），坏味道按 `test-smell-scout` 清单。
+`story-executor` 写测试时定结构、选替身、选夹具；`code-reviewer` 判假测试（本表是唯一判级依据）。设计与测试设计判据见 design / story-executor D1–D4。
 
-**本文件即全部内容**，无 references，一次读完。纯文档 / 格式改动可不读；**任何逻辑变更都必须测**。测试坏味道 14 项见 `test-smell-scout` 清单，测试重构手法见 `refactoring/SKILL.md` 第三张表——本文件不重复，避免判据漂移。
+**本文件即全部内容**，无 references，一次读完。纯文档 / 格式改动可不读；**任何逻辑变更都必须测**。
 
 ---
 
 ## 测试与设计的分工
 
-契约先定（design）：前置 / 后置 / 不变式 / 错误语义在写测试前锁定。测试是接口的第一个调用者，只定「怎么被调用」与边界，不预设内部结构；结构在 REFACTOR 里随坏味道长出来（同一坏味道第三次重复才抽象，Rule of Three）。
+契约先定（design）：前置 / 后置 / 不变式 / 错误语义在写测试前锁定。测试是接口的第一个调用者，只定「怎么被调用」与边界，不预设内部结构；结构在故事级设计步骤 D1 确定（同一坏味道第三次重复才抽象，Rule of Three）。
 
 测试暴露的信号：arrange 要构造一堆无关状态 → 依赖过多，收窄参数或引入参数对象；断言要穿透内部结构 → 接口没暴露意图，返回结果值 / 查询与命令分离；测试名说不清「一个行为」→ 职责混杂，拆函数；不得不 mock 才能调用 → 依赖硬编码，抽接缝（legacy-code）。
 

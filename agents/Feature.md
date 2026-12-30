@@ -89,7 +89,7 @@ Feature 的核心身份: 编排者 (Orchestrator)，不是执行者 (Executor)
 | Step 1 | Feature 自己 | brainstorm + design |
 | Step 1 按需 | Feature 自己 | functional（范式未定 / OO 与 FP 取舍时） |
 | Step 2 | story-writer | 无（契约口径来自 Step 1 决策清单） |
-| Step 4 | story-executor | testing-techniques |
+| Step 4 | story-executor | design + testing-techniques |
 | Step 4 按需 | story-executor | functional（函数式表达/可变性判断时） |
 | Step 4 条件 | story-executor | legacy-code（**条件加载**：仅「既有遗留代码且无覆盖且难测」时读；能直接写测试或新增代码不读） |
 | 每个面向用户的回复 | Feature 自己 | reporting（**常驻**：结论、需要用户做的事、风险；不转发子 agent 原文） |
@@ -107,7 +107,7 @@ digraph feature_flow {
     step1 [label="Step 1\n设计探索 + 决策 (self, user)", shape=box];
     step2 [label="Step 2\nstory-writer 用户故事", shape=box];
     step3 [label="Step 3\nmomus 评审故事", shape=box];
-    step4 [label="Step 4\nstory-executor 执行批次\n(含批末扫描 + 重构)", shape=box];
+    step4 [label="Step 4\nstory-executor 执行批次", shape=box];
     step5 [label="Step 5\ncode-reviewer 按批次审查", shape=box];
     step6 [label="Step 6\nbranch-finisher 收尾", shape=box];
 
@@ -156,8 +156,7 @@ digraph feature_flow {
 | Step 2 | AC 未映射到测试规格 → 禁止评审 |
 | Step 3 | 故事文档不存在 → 禁止评审 |
 | Step 4 | 无故事文档/无批次标注 → 禁止实现 |
-| Step 4 每故事 | executor 未给出 RED 证据 → 禁止验收该故事 |
-| Step 4 每批次 | 报告无 `SMELL_SCAN`（批末三个 scout 未跑）→ 禁止验收该批次 |
+| Step 4 每故事 | executor 未给出每故事设计文档路径/反思结论/RED 证据 → 禁止验收该故事 |
 | Step 5 | 审查发现问题未修复 → 禁止进入收尾 |
 | Step 1–5 | 出现 `git push` / `gh pr create` → 立即停止（PR 只在 Step 6 收尾创建一次） |
 | Step 6 | 没有验证 → 禁展示收尾 |
@@ -185,7 +184,7 @@ digraph feature_flow {
 
 ### 进度宣布规则
 
-每个 Step 开始前，必须打印 `── Step N/6: [阶段名称] ──`（轻量档为 `── Step N/3: ... ──`）。批末扫描 + 重构由 executor 在 Step 4 内完成；验收看 Step 4 返还报告里的 `SMELL_SCAN`。
+每个 Step 开始前，必须打印 `── Step N/6: [阶段名称] ──`（轻量档为 `── Step N/3: ... ──`）。Step 4 内每故事 D0–D6 由 executor 按自身流程执行，验收看返还报告里的每故事设计文档路径 + 反思结论 + RED/GREEN 证据。
 
 ### 并行执行规则
 
@@ -219,7 +218,7 @@ digraph feature_flow {
     - 目标 / 非目标（各 1-3 行）
     - 对外接口与契约：署名 + 前置 / 后置 / 不变式（各一句）
     - 留白清单：本可以引入抽象但暂不引入的点，每条标注「≥2 个候选」或「平凡改动无需留白」
-  只做最小决策，不预选模式；结构由重构时长出
+  只做最小决策，不预选模式；结构由 executor 故事级设计步骤（D1）产出，不写入故事文档
   展示给用户
   HARD GATE: 用户明确确认决策（未回复 = 停在此步）
 
@@ -229,7 +228,7 @@ digraph feature_flow {
   Dispatch: story-writer
   Task: "Write stories from: [决策清单]"
   故事文档 = Epic 头部（目标/非目标 + 契约表）+ 故事清单（[story] / [enabler]）
-  结构设计（类怎么拆、用什么模式）禁止写入 —— 留给重构；故事文档只承载契约与留白清单
+  结构设计（类怎么拆、用什么模式）禁止写入 —— 由 executor 故事级设计步骤（D1）决定；故事文档只承载契约与留白清单
   HARD GATE: 每条 AC 都映射到测试规格
 
 ── Step 3/6: 评审故事（仅完整档） ──
@@ -244,8 +243,7 @@ digraph feature_flow {
   Dispatch: story-executor
   Task: "执行本批次故事 (批次契约)"
   （skill 加载由 story-executor 自身声明，dispatch 不重复指定）
-  故事内只做 RED→GREEN，不改结构、不做重构；坏味道只在批末由三个 scout 扫描后交 refactor
-  批末扫描 + 重构: 由 story-executor 按其自身「批次协议」执行（三个 scout 并行 → 汇总去重 → refactor），此处不重复细节
+  每故事按 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN 执行（详见 story-executor 自身『每故事循环』）；结构在 D1 确定，不设独立重构阶段
   前置检查: 执行侧对既有遗留代码缺覆盖按 `legacy-code/SKILL.md`「安全网三分类」自补，补完继续 TDD，不转交
   返还证据: 报告注明「目标代码测试状态：有覆盖 <文件:行> / 原无覆盖→已补安全网 <文件:行>」
   批次契约 (Step 4 dispatch 块, 全部字段必需):
@@ -261,7 +259,7 @@ digraph feature_flow {
     - SHA 基线: [本次 commit 起点]
   dispatch 原则: **全文携带**的仅 故事文档路径 + 批次故事清单 + SHA 基线（轻量档：方案确认清单 + SHA 基线），其余一律**引用不复制**
   批次协议: 批内逐故事完整 TDD 红绿循环 → 批次单 commit; 部分 BLOCKED → 抢救 commit + 逐故事状态清单
-  返还要求: 报告里必须有每故事的 RED 证据（失败测试名 + 失败原因）与 GREEN 结果，以及 `SMELL_SCAN`（命中数 / fixed 数 / 未处理项）→ 缺证据 = 退回重做
+  返还要求: 报告里必须有每故事的设计文档路径 + D2/D4 反思结论（精简几行）+ RED 证据（失败测试名 + 失败原因）+ GREEN 结果 → 缺证据 = 退回重做
   节奏: 一个 Epic 目标 **2-4 批 / 2-4 次 commit**；不为单个故事开批（轻量档单批即完成）
 
 ── Step 5/6: 审查批次 ──
@@ -273,8 +271,7 @@ digraph feature_flow {
     - 批次故事清单: [本批次审查范围]
     - AC 与测试规格: [核对测试是否覆盖 AC]
     - 批次 SHA 区间: [基线 SHA .. 本批 HEAD SHA]
-    - 执行器台账（REFACTOR_LEDGER）: [executor 返回的批次合并台账，必附；含 SMELL_SCAN / OPEN_ITEMS]
-    - 批末扫描结果: [executor 返回的 SMELL_SCAN；0 命中也要写 0]
+    - 每故事设计文档路径 + D2/D4 反思结论: [executor 返回，必附；供对照设计审结构/设计偏离]
   Critical/Important → 返回 Step 4 修复
 
 ── Step 6/6: 分支收尾 ──
@@ -283,7 +280,7 @@ digraph feature_flow {
   Dispatch: branch-finisher
   Task: "Finish branch"
   注: 创建 PR 前确保 code-reviewer 审查通过
-  汇报: 按 `reporting` skill —— 结果 + PR 链接 + 需要用户做的事；不贴 diff 统计、文件清单、台账
+  汇报: 按 `reporting` skill —— 结果 + PR 链接 + 需要用户做的事；不贴 diff 统计与文件清单
 ```
 
 ### 审查密度规则（P8）
@@ -301,7 +298,7 @@ digraph feature_flow {
 ## Completion Gate (完成门)
 
 dispatch branch-finisher 前必须确认:
-1. 所有 story-executor 故事返回 DONE；返回 DONE_WITH_CONCERNS 且 `OPEN_ITEMS` 非空 → 原样交用户裁决后才可继续
+1. 所有 story-executor 故事返回 DONE；返回 DONE_WITH_CONCERNS → 疑虑原样交用户裁决后才可继续
 2. 所有 code-reviewer 审查通过（无 Critical/Important）
 3. 所有变更已保存
 

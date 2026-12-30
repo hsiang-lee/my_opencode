@@ -27,7 +27,6 @@ description: Use when assigning responsibilities, judging dependency direction, 
 | 写前置/后置/不变式、判断继承是否合法、CQS/UAP | `references/contracts.md` |
 | 选模式、查模式结构、区分易混模式 | `references/gof.md` |
 | 分析阶段建模：用例模型、领域模型（Entity/值对象/聚合）、顺序图 vs 通信图、分析到设计的过渡判据 | `references/analysis-uml.md` |
-| 设计该做多少、什么时候交给重构、稳定中间形式与留白清单 | `references/refactoring-as-design.md` |
 
 ---
 
@@ -56,20 +55,20 @@ description: Use when assigning responsibilities, judging dependency direction, 
 
 三项必须同时成立；任一为否 → 用最直白写法。**「以后可能会变」「已排期需求」都不算变化已发生。**
 
-### 设计三档（先定档，再设计）
+### 设计两档（先定档，再设计）
 
 | 档 | 判据 | 产出 |
 |----|------|------|
-| 最小设计 | 改动平凡、无新概念、契约能直接写出 | 不写设计文档，直接 TDD（目标 + 契约口述即可） |
+| 极简设计 | 改动平凡、无新概念、契约能直接写出 | 仍写临时设计文档；职责三问 / 契约可各一句话；不可省 D1–D4 |
 | 标准设计 | 有新职责或新接口 | 目标/非目标 + 契约 + 留白清单 |
-| 交给重构 | 结构已变形、坏味道跨模块 | 只锁行为与契约，结构交给重构循环 |
 
-### 何时不设计
+### 何时读（无豁免）
 
-平凡改动、实现数 ≤1、契约能直接写出 → 归入「最小设计」档直接 TDD，不另写文档。留白清单只记录「本可以引入抽象」的位置，不预选模式。
+**每次写代码都加载本 skill**（D1–D4 设计 / 测试设计 / 反思的判据来源）。平凡改动走「极简设计」档，不豁免 D1–D4。
 
-**何时读**：分析建模（跨模块/新领域）→ `references/analysis-uml.md`；判断本次做多少设计 / 是否需要留白 →「设计三档」与索引中的 refactoring-as-design 条目；职责放哪、契约怎么写、要不要模式 → 本 skill。
-**何时不读**：纯机械改动与契约已明确的 bug 修复不读，直接进 TDD。
+- 分析建模（跨模块/新领域）→ `references/analysis-uml.md`
+- 职责放哪、契约怎么写、要不要模式 → 本 skill 常驻判定
+- 留白清单只记录「本可以引入抽象」的位置，不预选模式
 
 ---
 
@@ -94,6 +93,6 @@ description: Use when assigning responsibilities, judging dependency direction, 
 |------|--------|
 | 职责放哪、契约怎么写、要不要模式 | 本 skill |
 | 测试怎么写、怎么判假测试 | testing-techniques |
-| 怎么验证行为（RED→GREEN） | story-executor |
+| 每故事 D1 设计 → D5 RED → D6 GREEN 流程 | story-executor |
 | 没有测试的老代码怎么改 | legacy-code |
 | OO 与 FP 选型、可变性与副作用策略 | functional |

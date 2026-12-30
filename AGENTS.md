@@ -39,10 +39,8 @@
 | Fix                                          | 场景 1：bug 修复                                       | Tab                                                 |
 | QAExplorer                                   | 前端探索测试                                           | Tab                                                 |
 | story-writer                                 | 决策确认后产出 Epic + 故事清单                         | `Task("story-writer", ...)`                         |
-| story-executor                               | 逐故事 TDD + 批末三 scout 扫描 → refactor（无覆盖时自己补安全网） | `Task("story-executor", ...)`                       |
-| refactor                                     | 按 scout 清单逐项重构：查手法 / 先补测试 / 检查点验证   | `Task("refactor", ...)`（executor 自动派发）        |
-| smell-scout / pattern-scout / test-smell-scout | 坏味道扫描（P0 六类且小问题只计数 / 模式 12 / 测试 14），只报告不改 | `@smell-scout` 等（executor 自动派发）              |
-| code-reviewer                                | 实现完成后独立审查（profile=feature，不含坏味道）      | `Task("code-reviewer", ...)`                        |
+| story-executor                               | 逐故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN（无覆盖时自己补安全网） | `Task("story-executor", ...)`                       |
+| code-reviewer                                | 实现完成后独立审查（profile=feature）                 | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                               | `Task("branch-finisher", ...)`                      |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 复杂调试与架构咨询         | `@metis / @momus / @explore / @librarian / @oracle` |
 
@@ -67,17 +65,16 @@ Task(agent, "描述",
 
 ## Skill 加载
 
-- 多文件 skill：`SKILL.md` 是索引 + 判定层，先读它，再按「要做什么 → 读哪个文件」表只打开当前任务需要的 1 个 reference；单文件 skill（`refactoring` / `legacy-code` / `testing-techniques`）一次读完，没有 reference。
+- 多文件 skill：`SKILL.md` 是索引 + 判定层，先读它，再按「要做什么 → 读哪个文件」表只打开当前任务需要的 1 个 reference；单文件 skill（`legacy-code` / `testing-techniques`）一次读完，没有 reference。
 - 同一 reference 本会话不重读；不确定读哪个就看索引，不猜、不通读；阈值冲突以 SKILL.md 为准。
 - 加载声明只写在 agent 正文，dispatch 不重复指定。
 
 ## TDD
 
-- 执行侧：`story-executor`（每故事 RED→GREEN；故事内不改结构，重构只在批末由 `refactor` 执行）。
-- 批末扫描：每批次 commit 前，executor 并行派 `smell-scout` / `pattern-scout` / `test-smell-scout`，汇总去重后交 `refactor` 逐项重构（`commit: none`，成果并入批次单 commit）；报告必须含 `SMELL_SCAN`。
+- 执行侧：`story-executor`（每故事 D0 安全网 → D1 设计 → D2 反思 → D3 测试设计 → D4 反思 → D5 RED → D6 GREEN；结构在 D1 确定，不设独立重构阶段）。
+- 每故事设计文档落盘 `/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`，含契约与 D2/D4 反思记录；GREEN 偏离设计必须回写并重跑 D2。
 - 编排侧不写代码、不改测试；Feature 不跑测试；Fix 只跑只读验证命令。dispatch 先给失败测试或安全网证据，无证据不验收。
 - 无测试不转交、不 BLOCKED：按 `skills/legacy-code/SKILL.md`「安全网三分类」自补，补完继续 TDD。
-- 重构必须一次只处理一种坏味道、不改行为、测试保持绿；坏味道判定以 `smell-scout` / `pattern-scout` / `test-smell-scout` 的清单为准，手法查 `skills/refactoring/SKILL.md`；找不到对应手法 → 停止说明，禁止即兴发挥。
 
 ## 测试与编译经济性
 

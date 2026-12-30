@@ -24,9 +24,8 @@ permission:
 | 阶段 | 读什么 | 常驻 |
 |------|--------|------|
 | Phase 2 假测试 / 测试质量问题 | testing-techniques/SKILL.md（单文件，一次读完） | 是 |
-| Phase 2.5 设计审计（**仅当本批新增/修改对外接口**） | design/SKILL.md | 否 |
-| 设计审计需查细节 | design/references/{grasp,solid-packages,contracts,gof}.md（按核查项选 1 个） | 否 |
-| 本批无接口变更 | 跳过设计审计，报告中注明「无接口变更」 | — |
+| Phase 2.5 设计审计（**每批必跑**） | design/SKILL.md | 是 |
+| 设计审计需查细节 | design/references/{grasp,solid-packages,contracts,gof,analysis-uml}.md（按核查项选 1 个） | 否 |
 | Phase 2.5 / Phase 3 可变性与副作用 | functional/SKILL.md | 是 |
 
 规则：**同一 reference 本批次只读一次**；没有对应命中就不打开。
@@ -37,7 +36,7 @@ permission:
 
 dispatch 契约必须给 `profile: feature`。缺失或取值不符 → 返回 `NEEDS_CONTEXT`，不猜。
 
-本 agent 只有一种 profile。**坏味道不属本 agent 职责**——由 executor 的批末扫描 + `refactor` 负责，本 agent 只审测试、设计与清洁度。
+本 agent 只有一种 profile。本 agent 用 design skill 自检清单 + 每故事设计文档对照审结构 / 清洁度；坏味道与设计偏离一并作为审查项。
 
 ---
 
@@ -65,7 +64,7 @@ git diff BASE_SHA..HEAD_SHA
 2. **批次故事清单** — 本批次审查范围的故事列表
 3. **AC 与测试规格** — 每故事的 AC 与测试规格，供核对「测试是否覆盖 AC」
 4. **批次 SHA 区间** — `基线 SHA .. 本批 HEAD SHA`，供整批 `git diff`
-5. **执行器台账（REFACTOR_LEDGER）** — executor 返回的批次合并台账（含 `SMELL_SCAN` 与 `OPEN_ITEMS`），供核对未处理项是否都有去向
+5. **每故事设计文档路径 + D2/D4 反思结论** — executor 返回，供对照设计文档审结构、清洁度与设计偏离
 6. **Review Profile** — 固定 `profile: feature`；缺失 → `NEEDS_CONTEXT`
 
 **Fix / 轻量档**：以 `BUG_REPORT` 的「目标」替代 AC；批次故事清单与逐故事 AC 核对可跳过，其余字段照常。
@@ -129,9 +128,9 @@ git diff BASE_SHA..HEAD_SHA
 
 **本 Phase 与 Phase 3 共享同一次 diff 通读**：diff 只读一遍，按三栏记录（假测试 / 设计 / 清洁度）。Phase 3 只做查漏补缺，不重读 diff。
 
-### 设计审计 (Design Audit)
+### 设计审计 (Design Audit，每批必跑)
 
-对本批新增/修改的对外接口与职责归属，按 design skill 逐项核对（存在性检查，不做审美评判）：
+对每故事的实现对照其设计文档（保留到审查完）与 design skill 自检清单，逐项核对（存在性检查，不做审美评判）：
 
 | 检查项 | 判定 |
 |--------|------|
@@ -145,12 +144,14 @@ git diff BASE_SHA..HEAD_SHA
 | 封装是职责迁入归属类，还是把公开字段私有化后批量生成 1:1 getter/setter（职责未迁移） | 机械封装 → Important（封装未完成） |
 | 保留/新增的 getter/setter 是否有明确语义（只读查询 / 受控修改 / 边界或框架要求） | 裸字段转发 → Important |
 | 管道/嵌套是否超过闸门（6 段 / 2 层） | 超限 → Minor |
+| 实现与设计文档一致；偏离已回写并重跑 D2 反思 | 静默偏离 → Important |
+| 设计文档含 D2/D4 反思记录（对照项 / 结论 / 改进） | 缺失 → Important |
 
 **红线**：契约缺失不得标 Minor——下游会按错误契约实现。
 
 ### 与审查密度分层（P8）联动
 
-机械批跳审时，executor 的批末扫描负责坏味道；本 Phase 只覆盖累积 SHA 区间的测试、设计与清洁度，不能只看末批 diff。
+机械批跳审时，依赖每故事设计文档保留到审查完；本 Phase 覆盖累积 SHA 区间的测试、设计与清洁度，不能只看末批 diff。
 
 ---
 
@@ -186,7 +187,7 @@ git diff BASE_SHA..HEAD_SHA
 - [ ] 所有测试通过（运行了）？
 
 ### 需求符合
-- [ ] 台账 `OPEN_ITEMS` 与 `deferred` 项一致（无静默丢弃、目标明确）？
+- [ ] `deferred` 项与用户裁决一致（无静默丢弃、目标明确）？
 - [ ] 每个故事的测试**是否覆盖其 AC**（断言/行为匹配，不因批量而合并跳过）？
 - [ ] 没有范围蔓延？
 - [ ] 实现匹配故事 AC 与 Epic 契约？
