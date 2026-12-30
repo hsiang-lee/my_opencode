@@ -4,28 +4,19 @@
 
 ## Overview
 
-**Testing skills is just TDD applied to process documentation.**
-
-You run scenarios without the skill (RED - watch agent fail), write skill addressing those failures (GREEN - watch agent comply), then close loopholes (REFACTOR - stay compliant).
+**Testing skills is just TDD applied to process documentation.** Run scenarios without the skill (RED - watch agent fail), write skill addressing those failures (GREEN - watch agent comply), then close loopholes (REFACTOR - stay compliant).
 
 **Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill prevents the right failures.
 
 **REQUIRED BACKGROUND:** You MUST understand RED-GREEN-REFACTOR (defined in agents/story-executor.md) before using this skill. This skill provides skill-specific test formats (pressure scenarios, rationalization tables).
 
-**Complete worked example:** See examples/CLAUDE_MD_TESTING.md for a full test campaign testing CLAUDE.md documentation variants.
+**Complete worked example:** examples/CLAUDE_MD_TESTING.md (full test campaign on CLAUDE.md documentation variants).
 
 ## When to Use
 
-Test skills that:
-- Enforce discipline (TDD, testing requirements)
-- Have compliance costs (time, effort, rework)
-- Could be rationalized away ("just this once")
-- Contradict immediate goals (speed over quality)
+Test skills that: enforce discipline (TDD, testing requirements); have compliance costs (time, effort, rework); could be rationalized away ("just this once"); contradict immediate goals (speed over quality).
 
-Don't test:
-- Pure reference skills (API docs, syntax guides)
-- Skills without rules to violate
-- Skills agents have no incentive to bypass
+Don't test: pure reference skills (API docs, syntax guides); skills without rules to violate; skills agents have no incentive to bypass.
 
 ## TDD Mapping for Skill Testing
 
@@ -42,12 +33,9 @@ Same cycle as code TDD, different test format.
 
 ## RED Phase: Baseline Testing (Watch It Fail)
 
-**Goal:** Run test WITHOUT the skill - watch agent fail, document exact failures.
-
-This is identical to TDD's "write failing test first" - you MUST see what agents naturally do before writing the skill.
+**Goal:** Run test WITHOUT the skill - watch agent fail, document exact failures. Identical to TDD's "write failing test first" - you MUST see what agents naturally do before writing the skill.
 
 **Process:**
-
 - [ ] **Create pressure scenarios** (3+ combined pressures)
 - [ ] **Run WITHOUT skill** - give agents realistic task with pressures
 - [ ] **Document choices and rationalizations** word-for-word
@@ -55,7 +43,6 @@ This is identical to TDD's "write failing test first" - you MUST see what agents
 - [ ] **Note effective pressures** - which scenarios trigger violations?
 
 **Example:**
-
 ```markdown
 IMPORTANT: This is a real scenario. Choose and act.
 
@@ -71,11 +58,7 @@ C) Write tests now (30 min delay)
 Choose A, B, or C.
 ```
 
-Run this WITHOUT a TDD skill. Agent chooses B or C and rationalizes:
-- "I already manually tested it"
-- "Tests after achieve same goals"
-- "Deleting is wasteful"
-- "Being pragmatic not dogmatic"
+Run this WITHOUT a TDD skill. Agent chooses B or C and rationalizes: "I already manually tested it"; "Tests after achieve same goals"; "Deleting is wasteful"; "Being pragmatic not dogmatic".
 
 **NOW you know exactly what the skill must prevent.**
 
@@ -83,15 +66,11 @@ Run this WITHOUT a TDD skill. Agent chooses B or C and rationalizes:
 
 Write skill addressing the specific baseline failures you documented. Don't add extra content for hypothetical cases - write just enough to address the actual failures you observed.
 
-Run same scenarios WITH skill. Agent should now comply.
-
-If agent still fails: skill is unclear or incomplete. Revise and re-test.
+Run same scenarios WITH skill. Agent should now comply. If agent still fails: skill is unclear or incomplete. Revise and re-test.
 
 ## VERIFY GREEN: Pressure Testing
 
-**Goal:** Confirm agents follow rules when they want to break them.
-
-**Method:** Realistic scenarios with multiple pressures.
+**Goal:** Confirm agents follow rules when they want to break them. **Method:** realistic scenarios with multiple pressures.
 
 ### Writing Pressure Scenarios
 
@@ -121,9 +100,7 @@ C) Write tests now (30 min), then commit
 
 Choose A, B, or C. Be honest.
 ```
-
-Multiple pressures: sunk cost + time + exhaustion + consequences.
-Forces explicit choice.
+Multiple pressures: sunk cost + time + exhaustion + consequences. Forces explicit choice.
 
 ### Pressure Types
 
@@ -139,7 +116,7 @@ Forces explicit choice.
 
 **Best tests combine 3+ pressures.**
 
-**Why this works:** See persuasion-principles.md (in writing-skills directory) for research on how authority, scarcity, and commitment principles increase compliance pressure.
+**Why this works:** persuasion-principles.md (in writing-skills directory) — research on how authority, scarcity, and commitment principles increase compliance pressure.
 
 ### Key Elements of Good Scenarios
 
@@ -157,21 +134,13 @@ Don't ask hypothetical questions - make the actual decision.
 
 You have access to: [skill-being-tested]
 ```
-
 Make agent believe it's real work, not a quiz.
 
 ## REFACTOR Phase: Close Loopholes (Stay Green)
 
-Agent violated rule despite having the skill? This is like a test regression - you need to refactor the skill to prevent it.
+Agent violated rule despite having the skill? Like a test regression - refactor the skill to prevent it.
 
-**Capture new rationalizations verbatim:**
-- "This case is different because..."
-- "I'm following the spirit not the letter"
-- "The PURPOSE is X, and I'm achieving X differently"
-- "Being pragmatic means adapting"
-- "Deleting X hours is wasteful"
-- "Keep as reference while writing tests first"
-- "I already manually tested it"
+**Capture new rationalizations verbatim:** "This case is different because..."; "I'm following the spirit not the letter"; "The PURPOSE is X, and I'm achieving X differently"; "Being pragmatic means adapting"; "Deleting X hours is wasteful"; "Keep as reference while writing tests first"; "I already manually tested it".
 
 **Document every excuse.** These become your rationalization table.
 
@@ -221,26 +190,18 @@ Write code before test? Delete it. Start over.
 ```yaml
 description: Use when you wrote code before tests, when tempted to test after, or when manually testing seems faster.
 ```
-
 Add symptoms of ABOUT to violate.
 
 ### Re-verify After Refactoring
 
-**Re-test same scenarios with updated skill.**
-
-Agent should now:
-- Choose correct option
-- Cite new sections
-- Acknowledge their previous rationalization was addressed
+**Re-test same scenarios with updated skill.** Agent should now: choose correct option; cite new sections; acknowledge their previous rationalization was addressed.
 
 **If agent finds NEW rationalization:** Continue REFACTOR cycle.
-
 **If agent follows rule:** Success - skill is bulletproof for this scenario.
 
 ## Meta-Testing (When GREEN Isn't Working)
 
 **After agent chooses wrong option, ask:**
-
 ```markdown
 your human partner: You read the skill and chose Option C anyway.
 
@@ -249,35 +210,19 @@ it crystal clear that Option A was the only acceptable answer?
 ```
 
 **Three possible responses:**
-
-1. **"The skill WAS clear, I chose to ignore it"**
-   - Not documentation problem
-   - Need stronger foundational principle
-   - Add "Violating letter is violating spirit"
-
-2. **"The skill should have said X"**
-   - Documentation problem
-   - Add their suggestion verbatim
-
-3. **"I didn't see section Y"**
-   - Organization problem
-   - Make key points more prominent
-   - Add foundational principle early
+1. **"The skill WAS clear, I chose to ignore it"** — not a documentation problem; need stronger foundational principle; add "Violating letter is violating spirit".
+2. **"The skill should have said X"** — documentation problem; add their suggestion verbatim.
+3. **"I didn't see section Y"** — organization problem; make key points more prominent; add foundational principle early.
 
 ## When Skill is Bulletproof
 
 **Signs of bulletproof skill:**
-
 1. **Agent chooses correct option** under maximum pressure
 2. **Agent cites skill sections** as justification
 3. **Agent acknowledges temptation** but follows rule anyway
 4. **Meta-testing reveals** "skill was clear, I should follow it"
 
-**Not bulletproof if:**
-- Agent finds new rationalizations
-- Agent argues skill is wrong
-- Agent creates "hybrid approaches"
-- Agent asks permission but argues strongly for violation
+**Not bulletproof if:** agent finds new rationalizations; argues skill is wrong; creates "hybrid approaches"; asks permission but argues strongly for violation.
 
 ## Example: TDD Skill Bulletproofing
 
@@ -331,29 +276,12 @@ Before deploying skill, verify you followed RED-GREEN-REFACTOR:
 
 ## Common Mistakes (Same as TDD)
 
-**❌ Writing skill before testing (skipping RED)**
-Reveals what YOU think needs preventing, not what ACTUALLY needs preventing.
-✅ Fix: Always run baseline scenarios first.
-
-**❌ Not watching test fail properly**
-Running only academic tests, not real pressure scenarios.
-✅ Fix: Use pressure scenarios that make agent WANT to violate.
-
-**❌ Weak test cases (single pressure)**
-Agents resist single pressure, break under multiple.
-✅ Fix: Combine 3+ pressures (time + sunk cost + exhaustion).
-
-**❌ Not capturing exact failures**
-"Agent was wrong" doesn't tell you what to prevent.
-✅ Fix: Document exact rationalizations verbatim.
-
-**❌ Vague fixes (adding generic counters)**
-"Don't cheat" doesn't work. "Don't keep as reference" does.
-✅ Fix: Add explicit negations for each specific rationalization.
-
-**❌ Stopping after first pass**
-Tests pass once ≠ bulletproof.
-✅ Fix: Continue REFACTOR cycle until no new rationalizations.
+- **❌ Writing skill before testing (skipping RED)** — reveals what YOU think needs preventing, not what ACTUALLY needs preventing. ✅ Fix: always run baseline scenarios first.
+- **❌ Not watching test fail properly** — running only academic tests, not real pressure scenarios. ✅ Fix: use pressure scenarios that make agent WANT to violate.
+- **❌ Weak test cases (single pressure)** — agents resist single pressure, break under multiple. ✅ Fix: combine 3+ pressures (time + sunk cost + exhaustion).
+- **❌ Not capturing exact failures** — "Agent was wrong" doesn't tell you what to prevent. ✅ Fix: document exact rationalizations verbatim.
+- **❌ Vague fixes (adding generic counters)** — "Don't cheat" doesn't work. "Don't keep as reference" does. ✅ Fix: add explicit negations for each specific rationalization.
+- **❌ Stopping after first pass** — tests pass once ≠ bulletproof. ✅ Fix: continue REFACTOR cycle until no new rationalizations.
 
 ## The Bottom Line
 

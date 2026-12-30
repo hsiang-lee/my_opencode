@@ -7,23 +7,16 @@ description: Use when creating new skills, editing existing skills, or verifying
 
 ## Overview
 
-**Writing skills IS TDD applied to process documentation.**
-
-You write test cases (pressure scenarios with subagents), watch them fail (baseline behavior), write the skill (documentation), watch tests pass (agents comply), and refactor (close loopholes).
+**Writing skills IS TDD applied to process documentation.** Write test cases (pressure scenarios with subagents) → watch them fail (baseline behavior) → write the skill → watch tests pass (agents comply) → refactor (close loopholes).
 
 **Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill teaches the right thing.
 
-**REQUIRED BACKGROUND:** 理解 RED-GREEN-REFACTOR（见 agents/story-executor.md「每故事循环」）。
-
-**Official guidance:** See anthropic-best-practices.md for Anthropic's official skill authoring best practices.
+**REQUIRED BACKGROUND:** 理解 RED-GREEN-REFACTOR（见 agents/story-executor.md「每故事循环」）。 **Official guidance:** anthropic-best-practices.md.
 
 ## What is a Skill?
 
-A **skill** is a reference guide for proven techniques, patterns, or tools. Skills help future Claude instances find and apply effective approaches.
-
-**Skills are:** Reusable techniques, patterns, tools, reference guides
-
-**Skills are NOT:** Narratives about how you solved a problem once
+A **skill** is a reference guide for proven techniques, patterns, or tools, helping future Claude instances find and apply effective approaches.
+**Skills are:** reusable techniques, patterns, tools, reference guides. **NOT:** narratives about how you solved a problem once.
 
 ## TDD Mapping for Skills
 
@@ -40,12 +33,9 @@ A **skill** is a reference guide for proven techniques, patterns, or tools. Skil
 | **Watch it pass** | Verify agent now complies |
 | **Refactor cycle** | Find new rationalizations → plug → re-verify |
 
-The entire process follows RED-GREEN-REFACTOR.
-
 ## When to Create a Skill
 
 **Create when:** Technique wasn't obvious, you'd reference again, pattern applies broadly, others would benefit.
-
 **Don't create for:** One-off solutions, well-documented standards, project-specific conventions (use CLAUDE.md), mechanical constraints (automate with regex).
 
 ## Skill Types
@@ -65,16 +55,11 @@ skills/
     supporting-file.*     # Only if needed (heavy reference 100+ lines, reusable tools)
 ```
 
-**Flat namespace** - all skills in one searchable directory.
-
-**Keep inline:** Principles, code patterns (<50 lines), everything else.
+**Flat namespace** - all skills in one searchable directory. **Keep inline:** principles, code patterns (<50 lines), everything else.
 
 ## SKILL.md Structure
 
-**Frontmatter (YAML):**
-- Required: `name` (letters, numbers, hyphens only) and `description`
-- Max 1024 characters total
-- `description`: Third-person, starts with "Use when...", describes ONLY triggering conditions (NOT workflow)
+**Frontmatter (YAML):** required `name` (letters, numbers, hyphens only) and `description`; max 1024 characters total; `description`: third-person, starts with "Use when...", describes ONLY triggering conditions (NOT workflow).
 
 **Template:**
 ```markdown
@@ -108,20 +93,15 @@ What goes wrong + fixes
 Concrete results
 ```
 
-
 ## Claude Search Optimization (CSO)
 
 ### 1. Rich Description Field
 
-**Purpose:** Claude reads description to decide which skills to load. Make it answer: "Should I read this skill right now?"
-
-**Format:** Start with "Use when..." describing triggering conditions only.
+**Purpose:** Claude reads description to decide which skills to load. Make it answer: "Should I read this skill right now?" **Format:** start with "Use when..." describing triggering conditions only.
 
 **CRITICAL: Description = When to Use, NOT What the Skill Does**
 
-Testing revealed: when description summarizes workflow, Claude follows description instead of reading full skill. A description saying "code review between tasks" caused ONE review, even though flowchart showed TWO reviews.
-
-When changed to just "Use when executing implementation plans with independent tasks" (no workflow), Claude correctly followed two-stage review.
+Testing revealed: when description summarizes workflow, Claude follows description instead of reading full skill. A description saying "code review between tasks" caused ONE review, even though flowchart showed TWO. Changed to just "Use when executing implementation plans with independent tasks" (no workflow), Claude correctly followed two-stage review.
 
 ```yaml
 # BAD: Summarizes workflow - Claude follows description instead of skill
@@ -158,19 +138,13 @@ Use words Claude would search: error messages ("Hook timed out", "ENOTEMPTY"), s
 
 ### 3. Descriptive Naming
 
-Use active voice, verb-first: `creating-skills` not `skill-creation`, `condition-based-waiting` not `async-test-helpers`. Gerunds (-ing) work well for processes.
+Active voice, verb-first: `creating-skills` not `skill-creation`, `condition-based-waiting` not `async-test-helpers`. Gerunds (-ing) work well for processes.
 
 ### 4. Token Efficiency
 
 **Problem:** getting-started and frequently-referenced skills load into EVERY conversation.
-
 **Target word counts:** getting-started workflows <150, frequently-loaded <200, other skills <500.
-
-**Techniques:**
-- Move details to `--help`: Reference instead of documenting all flags
-- Use cross-references: "Use [other-skill] for workflow" instead of repeating details
-- Compress examples: Minimal example beats verbose
-
+**Techniques:** move details to `--help` (reference instead of documenting all flags); use cross-references ("Use [other-skill] for workflow") instead of repeating details; compress examples (minimal example beats verbose).
 **Verification:** `wc -w skills/path/SKILL.md`
 
 ### Cross-Referencing
@@ -185,8 +159,7 @@ Use skill name only with explicit markers:
 ## Flowchart Usage
 
 Use flowcharts ONLY for: non-obvious decision points, process loops where you might stop too early, "When to use A vs B" decisions.
-
-Never use for: reference material (use tables), code examples (use markdown blocks), linear instructions (use numbered lists), labels without semantic meaning.
+Never use for: reference material (use tables), code examples (markdown blocks), linear instructions (numbered lists), labels without semantic meaning.
 
 ```
 digraph when_flowchart {
@@ -204,12 +177,8 @@ See @graphviz-conventions.dot for style rules. Render to SVG with `render-graphs
 
 ## Code Examples
 
-**One excellent example beats many mediocre ones.**
-
-Choose most relevant language (TypeScript/JS for testing, Shell/Python for debugging, Python for data processing).
-
+**One excellent example beats many mediocre ones.** Choose most relevant language (TypeScript/JS for testing, Shell/Python for debugging, Python for data processing).
 Good example: complete and runnable, explains WHY, from real scenario, shows pattern clearly, ready to adapt.
-
 Don't: implement in 5+ languages, create fill-in-the-blank templates, write contrived examples.
 
 ## File Organization
@@ -228,7 +197,7 @@ NO SKILL WITHOUT A FAILING TEST FIRST
 
 Applies to NEW and EDITS. Write skill before testing? Delete it. Start over. Edit skill without testing? Same violation.
 
-**No exceptions:** Not for "simple additions", "just adding a section", "documentation updates". Don't keep untested changes as "reference". Don't "adapt" while running tests. Delete means delete.
+**No exceptions:** not for "simple additions", "just adding a section", "documentation updates". Don't keep untested changes as "reference". Don't "adapt" while running tests. Delete means delete.
 
 ## Testing All Skill Types
 
@@ -253,9 +222,8 @@ Applies to NEW and EDITS. Write skill before testing? Delete it. Start over. Edi
 
 ## Bulletproofing Against Rationalization
 
-Discipline-enforcing skills need to resist rationalization. Agents are smart and find loopholes under pressure.
-
-**Psychology note:** See persuasion-principles.md for research (Cialdini, 2021; Meincke et al., 2025) on authority, commitment, scarcity, social proof, unity.
+Discipline-enforcing skills must resist rationalization — agents are smart and find loopholes under pressure.
+**Psychology note:** persuasion-principles.md (Cialdini, 2021; Meincke et al., 2025) on authority, commitment, scarcity, social proof, unity.
 
 ### Close Every Loophole Explicitly
 
@@ -281,7 +249,7 @@ Add early:
 
 ### Build Rationalization Table
 
-Capture rationalizations from baseline testing. Every excuse agents make:
+Capture rationalizations from baseline testing — every excuse agents make:
 
 ```markdown
 | Excuse | Reality |
@@ -317,7 +285,7 @@ Write skill addressing those specific rationalizations. Run same scenarios WITH 
 
 Agent found new rationalization? Add explicit counter. Re-test until bulletproof.
 
-**Testing methodology:** See @testing-skills-with-subagents.md - how to write pressure scenarios, pressure types (time, sunk cost, authority, exhaustion), plugging holes systematically.
+**Testing methodology:** @testing-skills-with-subagents.md — pressure scenarios, pressure types (time, sunk cost, authority, exhaustion), systematic hole plugging.
 
 ## Anti-Patterns
 
@@ -330,11 +298,7 @@ Agent found new rationalization? Add explicit counter. Re-test until bulletproof
 
 ## STOP: Before Moving to Next Skill
 
-**After writing ANY skill, you MUST STOP and complete the deployment process.**
-
-Do NOT: create multiple skills in batch without testing each, move to next skill before current is verified, skip testing because "batching is more efficient".
-
-Deploying untested skills = deploying untested code.
+**After writing ANY skill, you MUST STOP and complete the deployment process.** Do NOT: create multiple skills in batch without testing each, move to next skill before current is verified, skip testing because "batching is more efficient". Deploying untested skills = deploying untested code.
 
 ## Skill Creation Checklist
 
@@ -376,19 +340,8 @@ Deploying untested skills = deploying untested code.
 
 ## Discovery Workflow
 
-How future Claude finds your skill:
-
-1. **Encounters problem** ("tests are flaky")
-2. **Finds SKILL** (description matches)
-3. **Scans overview** (is this relevant?)
-4. **Reads patterns** (quick reference table)
-5. **Loads example** (only when implementing)
-
-Optimize for this flow - put searchable terms early and often.
+How future Claude finds your skill: 1. **Encounters problem** ("tests are flaky") → 2. **Finds SKILL** (description matches) → 3. **Scans overview** (is this relevant?) → 4. **Reads patterns** (quick reference table) → 5. **Loads example** (only when implementing). Optimize for this flow - put searchable terms early and often.
 
 ## The Bottom Line
 
-Same Iron Law: No skill without failing test first.
-Same cycle: RED (baseline) → GREEN (write skill) → REFACTOR (close loopholes).
-
-Follow TDD for code? Follow it for skills.
+Same Iron Law: no skill without failing test first. Same cycle: RED (baseline) → GREEN (write skill) → REFACTOR (close loopholes). Follow TDD for code? Follow it for skills.

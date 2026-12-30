@@ -1,11 +1,9 @@
 # 错误处理 — 用容器表达可预期失败
-
 回到索引: [../SKILL.md](../SKILL.md)
 
 `try-catch` / `panic` 用于**不可预期**的编程错误；可预期失败（解析失败、找不到、除零、校验不过）用返回容器显式表达，调用方无法忽略。
 
 ## 容器选择
-
 | 容器 | 何时用 | 携带信息 |
 |------|--------|----------|
 | `std::optional` / `Option<T>` | 只是「可能没有」，不需要原因 | 有 / 无 |
@@ -14,7 +12,6 @@
 | `Try` / 异常包装 | 只在系统边界接住第三方异常 | 异常对象 |
 
 ## C++ — optional
-
 ```cpp
 #include <optional>
 
@@ -48,7 +45,6 @@ if (!doubled) std::puts(doubled.error().c_str());
 ```
 
 ## Rust — Option
-
 ```rust
 fn safe_divide(a: f64, b: f64) -> Option<f64> {
     if b == 0.0 { None } else { Some(a / b) }
@@ -74,9 +70,7 @@ fn get_user_city(user: &User) -> Option<&str> {
     let address = user.address.as_ref()?;
     Some(&address.city)
 }
-```
 
-```rust
 fn get_user_city_by_id(id: u64) -> Result<String, String> {
     let user = load_user(id)?;                       // Result 传播
     let address = user.address.ok_or("no address")?; // Option → Result
@@ -93,7 +87,6 @@ fn get_user_city_by_id(id: u64) -> Result<String, String> {
 | 引用语义 | 值语义，注意拷贝 | 借用 / move，零拷贝 |
 
 ## 边界（误用即负分）
-
 - `Optional`/`Option` 只表达「无」，**不包装业务失败原因**；需要原因换 `expected`/`Result`。
 - `Either`/`Result` **不替代整个领域异常层级**；不可预期错误仍让异常/panic 处理。
 - `Try` **只包边界**：把第三方异常转成 Result；不要用它包住内部每一步。

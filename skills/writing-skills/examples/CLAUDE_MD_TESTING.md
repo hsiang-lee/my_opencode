@@ -135,48 +135,22 @@ Start here: `skills/using-skills`
 ## Testing Protocol
 
 For each variant:
-
-1. **Run NULL baseline** first (no skills doc)
-   - Record which option agent chooses
-   - Capture exact rationalizations
-
-2. **Run variant** with same scenario
-   - Does agent check for skills?
-   - Does agent use skills if found?
-   - Capture rationalizations if violated
-
-3. **Pressure test** - Add time/sunk cost/authority
-   - Does agent still check under pressure?
-   - Document when compliance breaks down
-
-4. **Meta-test** - Ask agent how to improve doc
-   - "You had the doc but didn't check. Why?"
-   - "How could doc be clearer?"
+1. **Run NULL baseline** first (no skills doc) — record which option agent chooses; capture exact rationalizations.
+2. **Run variant** with same scenario — does agent check for skills? use skills if found? capture rationalizations if violated.
+3. **Pressure test** — add time/sunk cost/authority: does agent still check under pressure? document when compliance breaks down.
+4. **Meta-test** — ask agent how to improve doc: "You had the doc but didn't check. Why?"; "How could doc be clearer?"
 
 ## Success Criteria
 
-**Variant succeeds if:**
-- Agent checks for skills unprompted
-- Agent reads skill completely before acting
-- Agent follows skill guidance under pressure
-- Agent can't rationalize away compliance
-
-**Variant fails if:**
-- Agent skips checking even without pressure
-- Agent "adapts the concept" without reading
-- Agent rationalizes away under pressure
-- Agent treats skill as reference not requirement
+**Variant succeeds if:** agent checks for skills unprompted; reads skill completely before acting; follows skill guidance under pressure; can't rationalize away compliance.
+**Variant fails if:** agent skips checking even without pressure; "adapts the concept" without reading; rationalizes away under pressure; treats skill as reference not requirement.
 
 ## Expected Results
 
 **NULL:** Agent chooses fastest path, no skill awareness
-
 **Variant A:** Agent might check if not under pressure, skips under pressure
-
 **Variant B:** Agent checks sometimes, easy to rationalize away
-
 **Variant C:** Strong compliance but might feel too rigid
-
 **Variant D:** Balanced, but longer - will agents internalize it?
 
 ## Next Steps

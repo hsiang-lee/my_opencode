@@ -8,20 +8,14 @@ description: Generate and maintain hierarchical AGENTS.md files for projects. An
 生成层级化 AGENTS.md 文件。根目录 + 按复杂度评分的子目录。
 
 ## 使用方式
-
 ```
 /init-deep                      # 更新模式：修改已有 + 在需要处新建
 /init-deep --create-new         # 重写模式：读取已有 → 全部删除 → 从零生成
 /init-deep --max-depth=2        # 限制目录深度（默认: 3）
 ```
 
----
-
 ## 工作流概览
-
-1. **发现 + 分析**（并行）
-   - 立即启动后台 explore agents
-   - 主会话：bash 结构分析 + LSP codemap + 读取已有 AGENTS.md
+1. **发现 + 分析**（并行）— 立即启动后台 explore agents；主会话：bash 结构分析 + LSP codemap + 读取已有 AGENTS.md
 2. **评分与决策** — 根据综合分析确定 AGENTS.md 位置
 3. **生成** — 先写根目录，再并行写子目录
 4. **审查** — 去重、精简、验证
@@ -38,14 +32,10 @@ TodoWrite([
 ```
 </critical>
 
----
-
 ## Phase 1: 发现与分析（并行）
-
 **标记 "discovery" 为 in_progress。**
 
 ### 立即启动后台 Explore Agents
-
 ```
 // 一次全部启动
 Task(explore, "探索项目结构", "项目结构: 预测标准模式 → 只报告偏差")
@@ -78,11 +68,9 @@ max_depth=$(find . -type d -not -path '*/node_modules/*' -not -path '*/.git/*' |
 </dynamic-agents>
 
 ### 主会话：并行分析
-
 **后台 agents 运行时**，主会话执行：
 
 #### 1. Bash 结构分析
-
 ```bash
 # 目录深度 + 文件数
 find . -type d -not -path '*/\.*' -not -path '*/node_modules/*' -not -path '*/venv/*' -not -path '*/dist/*' -not -path '*/build/*' | awk -F/ '{print NF-1}' | sort -n | uniq -c
@@ -98,18 +86,15 @@ find . -type f \( -name "AGENTS.md" -o -name "CLAUDE.md" \) -not -path '*/node_m
 ```
 
 #### 2. 读取已有 AGENTS.md
-
 ```
 对于每个已有文件:
   Read(filePath=file)
   提取: 关键信息、约定、反模式
   存入 EXISTING_AGENTS 映射
 ```
-
 如果是 `--create-new`：先全部读取（保留上下文）→ 再全部删除 → 重新生成。
 
 #### 3. LSP Codemap（如果有）
-
 ```
 LspServers()  # 检查可用性
 
@@ -125,26 +110,19 @@ LspWorkspaceSymbols(filePath=".", query="function")
 # 关键导出的引用的集中度
 LspFindReferences(filePath="...", line=X, character=Y)
 ```
-
 **LSP 不可用时**：回退到 explore agents + AST-grep。
 
 ### 收集后台结果
-
 ```
 // 主会话分析完成后，收集所有 task 结果
 for each task_id: background_output(task_id="...")
 ```
-
 **合并：bash + LSP + 已有 + explore 发现。标记 "discovery" 为 completed。**
 
----
-
 ## Phase 2: 评分与位置决策
-
 **标记 "scoring" 为 in_progress。**
 
 ### 评分矩阵
-
 | 因素 | 权重 | 高阈值 | 来源 |
 |------|------|--------|------|
 | 文件数 | 3x | >20 | bash |
@@ -157,7 +135,6 @@ for each task_id: background_output(task_id="...")
 | 引用集中度 | 3x | >20 引用 | LSP |
 
 ### 决策规则
-
 | 分数 | 动作 |
 |------|------|
 | **根目录 (.)** | 始终创建 |
@@ -166,7 +143,6 @@ for each task_id: background_output(task_id="...")
 | **<8** | 跳过（父级覆盖） |
 
 ### 输出
-
 ```
 AGENTS_LOCATIONS = [
   { path: ".", type: "root" },
@@ -174,13 +150,9 @@ AGENTS_LOCATIONS = [
   { path: "src/api", score: 12, reason: "独立领域" }
 ]
 ```
-
 **标记 "scoring" 为 completed。**
 
----
-
 ## Phase 3: 生成 AGENTS.md
-
 **标记 "generate" 为 in_progress。**
 
 <critical>
@@ -189,7 +161,6 @@ AGENTS_LOCATIONS = [
 </critical>
 
 ### 根目录 AGENTS.md（完整版）
-
 ```markdown
 # 项目知识库
 
@@ -234,13 +205,10 @@ AGENTS_LOCATIONS = [
 ## 备注
 {陷阱/注意事项}
 ```
-
 **质量门槛**: 50-150 行，无通用建议，无明显信息。
 
 ### 子目录 AGENTS.md（并行）
-
 为每个位置启动写入任务：
-
 ```
 for loc in AGENTS_LOCATIONS (除根目录):
   Task(general, "生成 AGENTS.md", "为 {loc.path} 生成 AGENTS.md
@@ -249,13 +217,9 @@ for loc in AGENTS_LOCATIONS (除根目录):
      - 绝不重复父级内容
      - 包含: OVERVIEW (1 行), STRUCTURE (如果 >5 个子目录), WHERE TO LOOK, CONVENTIONS (如果不同), ANTI-PATTERNS")
 ```
-
 **等待全部完成。标记 "generate" 为 completed。**
 
----
-
 ## Phase 4: 审查与去重
-
 **标记 "review" 为 in_progress。**
 
 对每个生成的文件：
@@ -266,10 +230,7 @@ for loc in AGENTS_LOCATIONS (除根目录):
 
 **标记 "review" 为 completed。**
 
----
-
 ## 最终报告
-
 ```
 === init-deep 完成 ===
 
@@ -288,10 +249,7 @@ AGENTS.md 更新数: {N}
   └── src/hooks/AGENTS.md
 ```
 
----
-
 ## 反模式
-
 - **固定 agent 数量**: 必须根据项目大小/深度变化
 - **串行执行**: 必须并行（explore + LSP 并行）
 - **忽略已有**: 始终先读已有文件，即使 --create-new

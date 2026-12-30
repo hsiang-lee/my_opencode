@@ -11,14 +11,12 @@ requires:
 # Issue Master
 
 ## Vertical Slicing Rules
-
 1. **User value per issue** - Each ships independently
 2. **Small** - Target ½-1 day
 3. **Independent** - No circular dependencies
 4. **Testable** - Clear acceptance criteria
 
 ## Issue Template
-
 ```markdown
 ## Issue #{n}: {Short Title}
 **Priority:** P0/P1/P2 | **Effort:** ½-2 days | **Depends on:** #{issues}
@@ -37,15 +35,12 @@ As a {user}, I want {goal}, so that {benefit}.
 ## Workflow
 
 ### 1. Analyze Requirements
-
 Understand: scope, users, success. Ask clarifying questions if vague.
 
 ### 2. Split Vertically
-
 Foundation → Features → Polish. Each issue must ship alone.
 
 ### 3. Detect Repo Type
-
 ```bash
 # Check if GitHub or GitLab
 git remote -v | head -1
@@ -54,7 +49,6 @@ git remote -v | head -1
 ```
 
 ### 4. Create Issues
-
 ⚠️ **NEWLINE FIX:** Always use `--body "$(cat <<'EOF'...)"` (single quotes around EOF).
 
 **GitHub:**
@@ -76,7 +70,6 @@ As a {user}, I want {goal}, so that {benefit}.
 EOF
 )"
 ```
-
 **GitLab:** 同上，`--body` 换成 `--description`：
 ```bash
 glab issue create \
@@ -88,7 +81,6 @@ EOF
 ```
 
 ### 5. Document
-
 ```markdown
 | # | Title | Priority | Status |
 |---|-------|----------|--------|
@@ -96,7 +88,6 @@ EOF
 ```
 
 ## Priority
-
 | Priority | When |
 |----------|------|
 | P0 | Blocker |
@@ -104,11 +95,9 @@ EOF
 | P2 | Nice to have |
 
 ## Clarifying Questions
-
 When vague, ask: scope? users? success criteria? constraints?
 
 ## Common Issues
-
 | Problem | Solution |
 |---------|----------|
 | Newlines collapsed | Use `'EOF'` not `"EOF"` |
