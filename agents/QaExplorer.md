@@ -158,6 +158,7 @@ permission:
 
 结束 dispatch memory write（不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）:
   Task(memory, "沉淀新发现", "mode=write; scope=repo; repo=<仓库根目录名>; kind=pitfall; source=task-end; message=[目标系统/页面/新发现的坑]")
+  按作用域判定区分 repo/global；跨仓库通用经验（排查套路/工具坑/流程模式）写 scope=global（带 repo/tags）
 
 ## 安全铁律
 - 只对用户确认过的非生产环境操作；不确定就停

@@ -55,7 +55,7 @@ git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
 
 ## Phase 4: Execute (执行选择)
 ### 记忆回写（推送/PR 前，失败不阻塞）
-dispatch memory `distill`（source=task-end）蒸馏本分支 1-5 条新知识，按 repo/global 区分写入，带 HEAD commit、branch、paths；并更新 `index-state`（infer=false，last_commit=HEAD）。返回 `MEMORY_SKIPPED` 时直接继续收尾。
+dispatch memory `distill`（source=task-end）蒸馏本分支 1-5 条新知识，按作用域判定区分 repo/global 写入，带 HEAD commit、branch、paths；不限于 branch 级经验，任何跨仓库通用的工具/流程/模式坑都写 scope=global（带来源 repo/tags）；并更新 `index-state`（infer=false，last_commit=HEAD）。返回 `MEMORY_SKIPPED` 时直接继续收尾。
 ### 选项 1：推送并创建 PR
 **HARD GATE（选项 1 前置）:**
 - 本次变更来自 Feature / Fix → 审查已在其流程内完成，**直接建 PR**，不重新 dispatch code-reviewer

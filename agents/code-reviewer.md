@@ -49,7 +49,7 @@ git diff BASE_SHA..HEAD_SHA
 可 dispatch memory search 作参考（不阻塞）:
   Task(memory, "检索变更模块/已知坑", "mode=search; query=[本批变更模块/已知坑]; repo=<仓库根目录名>; scope=repo; top_k=5")
   记忆命中只作线索，仍须对照源码/diff 验证；不改变审查范围限制。
-审查结束可 dispatch memory write（不阻塞）记录新 pitfall / 设计偏离（kind=pitfall，source=code-review；repo/global 按 skill 区分）。
+审查结束可 dispatch memory write（不阻塞）记录新 pitfall / 设计偏离（kind=pitfall，source=code-review）；按作用域判定区分 repo/global，跨仓库通用经验（模式/规范/工具坑/流程约定）写 scope=global（带 repo/tags）。
 
 ## 必查项（每批）
 按下列顺序，**测试篡改先查**：

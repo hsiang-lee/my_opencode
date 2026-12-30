@@ -193,6 +193,7 @@ digraph feature_flow {
   HARD GATE: 用户明确确认决策（未回复 = 停在此步）
   决策确认后 dispatch memory write（不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）:
     Task(memory, "记录本次决策", "mode=write; scope=repo; repo=<仓库根目录名>; kind=decision; source=decision; message=[决策摘要]")
+    按作用域判定区分 repo/global；跨仓库通用经验（模式/规范/工具坑/流程约定）写 scope=global（带 repo/tags）
 
 ── Step 2/6: 编写用户故事 ──
   Context: Step 1 决策清单

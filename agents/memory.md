@@ -24,7 +24,7 @@ permission:
 
 ## 约束
 
-- 作用域：本仓库事实 → `repo:<仓库名>`；跨仓库通用经验 → `global`（metadata 带来源 repo/tags）；拿不准写 repo。
+- 作用域（按 skill 判定规则区分 repo/global）：本仓库事实 → `repo:<仓库名>`；跨仓库可复用的知识（工具/CLI 坑、构建/CI/依赖配置、库用法约束、流程规范/团队约定、通用设计模式与架构经验、排查套路）→ `global`（metadata 带来源 repo/tags）；拿不准或有私有细节写 repo。
 - 不灌原文：只写自然语言短事实（单条 ≤512 token）；不写密钥/token/密码。
 - write/distill 前先 search/list 查重：已有内容跳过，只写新增/未写部分；输出可用 `skipped_existing` 标记跳过数。
 - 命中只作线索，不替调用方下结论。

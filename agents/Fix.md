@@ -117,7 +117,7 @@ digraph fix_flow {
   返还证据: 报告注明「目标代码测试状态：有覆盖 <文件:行> / 原无覆盖→已补测试 <文件:行>（直接补 / 难测→接缝+解依赖+特征测试）/ 新增代码」
   根因/修复完成后 dispatch memory write（不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）:
     Task(memory, "沉淀修复经验", "mode=write; scope=repo; repo=<仓库根目录名>; kind=pitfall; source=task-end; message=[根因/修复要点]")
-    可复用通用坑另写 scope=global（带来源 repo/tags）
+    按作用域判定区分 repo/global；跨仓库通用经验（坑/规范/模式/工具经验）写 scope=global（带 repo/tags）
 
 ── Step 5/5: 审查 & 收尾 ──
   Dispatch: code-reviewer

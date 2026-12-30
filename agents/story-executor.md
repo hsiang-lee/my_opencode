@@ -125,7 +125,7 @@ GREEN 通过即进入下一故事。结构在 D1 确定，不设独立重构阶�
   ```
   同样英文。
 - **逐故事状态清单**：批次结束返回编排者时产出（DONE / BLOCKED，Blocked 附原因）。
-- **记忆回写**：commit 前 dispatch memory write（不阻塞）蒸馏本批 1-5 条新知识（kind=architecture|build|pitfall|decision，source=task-end）；本仓库事实写 scope=repo，通用经验写 scope=global（带来源 repo/tags）；失败 `MEMORY_SKIPPED` 不阻塞。
+- **记忆回写**：commit 前 dispatch memory write（不阻塞）蒸馏本批 1-5 条新知识（kind=architecture|build|pitfall|decision，source=task-end）；本仓库事实写 scope=repo，通用经验写 scope=global（带来源 repo/tags），按作用域判定区分 repo/global；失败 `MEMORY_SKIPPED` 不阻塞。
 
 ## 输入契约
 编排者（Feature / Fix）经 dispatch 传入以下字段，严格按此执行：

@@ -16,10 +16,11 @@ python3 skills/memory/scripts/mem.py <command> ...
 
 | scope | user_id | 存什么 |
 |---|---|---|
-| `repo` | `repo:<仓库根目录名>` | 只对本仓库成立：路径、接口、构建/测试命令、模块结构、本仓库决策与坑 |
-| `global` | `global` | 跨仓库通用经验：工具坑、规范、通用模式（metadata 带来源 `repo` + `tags`） |
+| `repo` | `repo:<仓库根目录名>` | 只对当前仓库/项目成立的事实：具体文件路径、接口/类名、本仓构建/测试命令、模块结构、本仓账号/端口/决策与坑 |
+| `global` | `global` | 凡是**跨仓库仍可复用、值得记住**的知识都写 global（metadata 带来源 `repo` + `tags`）：工具链/CLI 坑、构建/CI 配置、框架/库用法约束、流程规范/团队约定、通用设计模式与架构经验、通用排查套路、环境/依赖坑 |
 
-拿不准写 `repo`，避免污染 `global`。
+- 拿不准是否通用、或含项目隐私细节 → 写 `repo`；`global` 不放仓库私有路径/接口/密钥。
+- global 经验来源可以是任意阶段（决策、实现、修复、审查、收尾），不限于收尾。
 
 ## Metadata 约定
 
@@ -50,7 +51,7 @@ python3 skills/memory/scripts/mem.py <command> ...
 - 阶段收尾批量写**一条** `messages`：自然语言事实，`infer=true` 由服务端去重；单条 ≤512 token；只写结论与路径，不灌原文/大段日志。
 - 写前先 search/list 查重：已有内容跳过，只写新增/未写部分。
 - `index-state` 用 `infer=false`，并写 `last_commit=HEAD`。
-- 仓库内事实 → `repo`；工具坑/通用规范/通用模式 → `global`（带来源 repo/tags）；拿不准写 `repo`。
+- 仓库内事实 → `repo`；所有写入点发现通用经验（跨仓库可复用的坑/规范/模式/工具经验）都写 `global`（带来源 repo/tags），不限于收尾阶段；拿不准写 `repo`。
 
 ## 失败降级（硬规则）
 
