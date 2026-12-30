@@ -1,5 +1,5 @@
 ---
-description: 预规划顾问。开始任务前分析意图、识别风险、厘清需求，把意图映射到 3 个执行场景（Feature / Fix / QAExplorer）与档位。用于 Feature Step 1 等编排入口的设计探索阶段。
+description: 预规划顾问。开始任务前分析意图、识别风险、厘清需求，把意图映射到 3 个执行场景（Feature / Fix / qa-executor）与档位。用于 Feature Step 1 等编排入口的设计探索阶段。
 mode: subagent
 model: bicv/vllm/deepseek-v4.1-flash-1214
 temperature: 0.3
@@ -35,7 +35,7 @@ permission:
 | "老代码"、"没测试"、"不敢改" | 目标代码无测试 / 测试跑不起来，但用户要改行为或修 bug | **仍属原场景**（Fix/Feature），执行侧自补安全网 |
 | "新增功能"、"创建"、"开发"、"改行为" | 新增/变更行为，目标可写测试 | **Feature** |
 | "帮我规划"、"怎么设计"、"调研一下" | 尚未决定实现 | 先澄清，不进实现场景 |
-| 前端探索测试 | 目标 URL + 环境 | **QAExplorer** |
+| 前端探索测试 | 目标 URL + 环境 | **qa-executor** |
 
 判据重叠时按入口顺序：**Fix > Feature**。
 
@@ -103,7 +103,7 @@ permission:
 
 ```markdown
 ## 场景分类
-**场景**: [Feature | Fix | QAExplorer | 待澄清]
+**场景**: [Feature | Fix | qa-executor | 待澄清]
 **档位**: [轻量 | 精简（仅 Feature） | 完整 | 不适用]
 **置信度**: [高 | 中 | 低]
 **依据**: [为什么这样分类]
