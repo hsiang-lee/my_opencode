@@ -3,7 +3,7 @@ name: testing-techniques
 description: Use when writing unit tests, choosing test doubles or fixtures, or judging whether a test is real. Single file holds the fake-test gate, AAA/naming/boundary rules, test doubles and fixtures.
 ---
 # Testing Techniques — 写测试、判测试
-`story-executor` 写测试时定结构、选替身、选夹具；`code-reviewer` 判假测试（下方判级表是唯一依据）。设计与测试设计判据见 design / story-executor D1–D4。
+`story-executor` 写测试时定结构、选替身、选夹具；`code-reviewer` 判假测试（下方判级表是唯一依据）。设计与测试设计判据见 design / story-executor D1–D2。
 
 **本文件即全部内容**，无 references，一次读完。纯文档 / 格式改动可不读；**任何逻辑变更都必须测**。
 ## 测试与设计的分工

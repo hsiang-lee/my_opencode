@@ -40,10 +40,10 @@ description: Use when assigning responsibilities, judging dependency direction, 
 ### 设计两档（先定档，再设计）
 | 档 | 判据 | 产出 |
 |----|------|------|
-| 极简设计 | 改动平凡、无新概念、契约能直接写出 | 仍写临时设计文档；职责三问 / 契约可各一句话；不可省 D1–D4 |
+| 极简设计 | 改动平凡、无新概念、契约能直接写出 | 仍写临时设计文档；职责三问 / 契约可各一句话；不可省 D1–D2 |
 | 标准设计 | 有新职责或新接口 | 目标/非目标 + 契约 + 留白清单（只记「本可引入抽象」的位置，不预选模式） |
 ### 何时读（无豁免）
-**每次写代码都加载本 skill**（D1–D4 设计 / 测试设计 / 反思的判据来源）；平凡改动走「极简设计」档，不豁免 D1–D4。分析建模（跨模块/新领域）另读 `references/analysis-uml.md`。
+**每次写代码都加载本 skill**（D1–D2 设计 / 测试设计的判据来源）；平凡改动走「极简设计」档，不豁免 D1–D2。分析建模（跨模块/新领域）另读 `references/analysis-uml.md`。
 ## 设计自检（评审用）
 - [ ] 每个公开方法都能回答「职责属于谁」
 - [ ] 没有按类型分派同一概念行为的 if/switch/cast
@@ -60,5 +60,5 @@ description: Use when assigning responsibilities, judging dependency direction, 
 |------|--------|
 | 职责放哪、契约怎么写、要不要模式 | 本 skill |
 | 测试怎么写、怎么判假测试 | testing-techniques |
-| 每故事 D1 设计 → D5 RED → D6 GREEN 流程 | story-executor |
+| 每故事 D1 设计 → D2 测试设计 → D3 RED → D4 GREEN 流程 | story-executor |
 | OO 与 FP 选型、可变性与副作用策略 | functional |

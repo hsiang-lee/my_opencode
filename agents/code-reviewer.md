@@ -42,7 +42,7 @@ git diff BASE_SHA..HEAD_SHA
 2. **批次故事清单** — 本次审查范围的故事列表
 3. **AC 与测试规格** — 每故事 AC 与测试规格，供核对「测试是否覆盖 AC」
 4. **批次 SHA 区间** — `基线 SHA .. 本批 HEAD SHA`，供整批 `git diff`
-5. **每故事设计文档路径 + D2/D4 反思结论** — executor 返回，供对照设计文档审结构、清洁度与设计偏离
+5. **每故事设计文档路径** — executor 返回，供对照设计文档审结构、清洁度与设计偏离
 6. **Review Profile** — 固定 `profile: feature`；缺失 → `NEEDS_CONTEXT`
 
 **Fix / 轻量档**：以 `BUG_REPORT` 的「目标」替代 AC；批次故事清单与逐故事 AC 核对可跳过，其余字段照常。
@@ -102,8 +102,7 @@ git diff BASE_SHA..HEAD_SHA
 | 封装是职责迁入归属类，还是公开字段私有化后批量生成 1:1 getter/setter（职责未迁移） | 机械封装 → Important（封装未完成） |
 | 保留/新增的 getter/setter 是否有明确语义（只读查询 / 受控修改 / 边界或框架要求） | 裸字段转发 → Important |
 | 管道/嵌套超过闸门（6 段 / 2 层） | 超限 → Minor |
-| 实现与设计文档一致；偏离已回写并重跑 D2 反思 | 静默偏离 → Important |
-| 设计文档含 D2/D4 反思记录（对照项 / 结论 / 改进） | 缺失 → Important |
+| 实现与设计文档一致；偏离已回写设计文档 | 静默偏离 → Important |
 
 **红线**：契约缺失不得标 Minor——下游会按错误契约实现。
 
