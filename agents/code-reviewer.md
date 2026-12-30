@@ -7,6 +7,8 @@ color: "#FF9800"
 permission:
   edit: deny
   bash: allow
+  task:
+    memory: allow
 ---
 
 # Code-Reviewer — 代码审查 Agent
@@ -44,6 +46,10 @@ git diff BASE_SHA..HEAD_SHA
 读每一行变更文件，不浏览；单遍通读完成全部审查，不重复读 diff。
 **审查范围**：严格限定本次 `git diff BASE_SHA..HEAD_SHA` 触及的文件及其新增/修改的函数、类；未改动代码不审，不审查历史遗留问题。
 测试验证：HEAD SHA 与 executor 报告一致、工作区干净且报告含命令 + `N passed` → 采信并抽跑目标测试；否则自行跑目标测试（不必全量）。
+可 dispatch memory search 作参考（不阻塞）:
+  Task(memory, "检索变更模块/已知坑", "mode=search; query=[本批变更模块/已知坑]; repo=<仓库根目录名>; scope=repo; top_k=5")
+  记忆命中只作线索，仍须对照源码/diff 验证；不改变审查范围限制。
+审查结束可 dispatch memory write（不阻塞）记录新 pitfall / 设计偏离（kind=pitfall，source=code-review；repo/global 按 skill 区分）。
 
 ## 必查项（每批）
 按下列顺序，**测试篡改先查**：

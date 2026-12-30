@@ -47,6 +47,7 @@ Tab 切换:
 | story-executor | 逐故事 D1 设计 → D2 测试设计（含覆盖判定）→ 覆盖门 → D3 RED → D4 GREEN + 批次单 commit；待写或修改的代码必须有测试覆盖（无覆盖自己补，不转交不阻塞） |
 | code-reviewer | 按批次 SHA 区间审查：假测试 + 设计文档对照 + 清洁度 |
 | branch-finisher | 分支收尾 |
+| memory | Mem0 记忆检索/写入/手动蒸馏索引（repo/global 作用域，失败降级不阻塞） |
 | explore / librarian | 代码库搜索 / 外部研究 |
 | metis / momus | 场景与档位预判 / 故事评审（含 AC 映射与契约完整性） |
 | oracle | 战略咨询 |
@@ -64,6 +65,7 @@ Tab 切换:
 | functional | code-reviewer, story-executor | 索引层（范式选型 / 反 FP 闸门 / 评审 16 项）+ references/（构建块 C++&Rust、FP↔OO、错误处理、性能）按需读 |
 | gdb | Fix（根因是崩溃 / 内存破坏时） | GDB 调试：崩溃分析、运行时变量、core dump |
 | onnx | 按需（解析 / 理解 .onnx 模型） | `onnx_describe.py` 结构转文本 + 深挖配方（算子直方图、子图、动态维、权重） |
+| memory | 全流程（经 memory subagent） | Mem0 记忆：repo/global 作用域与 metadata 约定 + `scripts/mem.py`（search/add/list/graph/delete，写锁与失败降级） |
 | init-deep / forge-cli / issue-master / writing-skills / vcpkg | 按需 | 见各自 SKILL.md |
 
 ### 新旧对照
@@ -119,6 +121,7 @@ Tab 切换:
 │   ├── librarian.md
 │   ├── metis.md
 │   ├── momus.md
+│   ├── memory.md
 │   └── oracle.md
 ├── skills/
 │   ├── brainstorm/SKILL.md
@@ -126,6 +129,7 @@ Tab 切换:
 │   ├── testing-techniques/SKILL.md
 │   ├── reporting/SKILL.md
 │   ├── functional/SKILL.md + references/*.md
+│   ├── memory/SKILL.md + scripts/mem.py
 │   └── ...（gdb / init-deep / forge-cli / issue-master / vcpkg / writing-skills）
 ├── opencode.json        # experimental.subagent_depth = 2（story-executor → oracle 必需）
 └── AGENTS.md

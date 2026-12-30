@@ -15,6 +15,7 @@ permission:
   task:
     explore: allow
     oracle: allow
+    memory: allow
 ---
 
 # QaExplorer — 前端探索测试
@@ -33,6 +34,9 @@ permission:
 - 内置 browser 会让会话依赖桌面 App 且信号深度不足；发现被调用立即改回 `playwright_*`
 
 ## Phase 0 — 运行时输入与环境校验
+入口 dispatch memory search（不阻塞）:
+  Task(memory, "检索目标系统记忆", "mode=search; query=[目标系统/页面/账号/已知坑]; repo=<仓库根目录名>; scope=repo; top_k=5")
+  命中只作线索，须以页面/硬信号核实
 目标系统不预置，每次运行由用户提供。缺项时只问缺的那几项，不要猜：
 1. **目标 URL** 与环境名称（必须确认非生产；不确定就停下来问）
 2. **登录方式**：表单账号 / 已有 storage state 文件 / 手动 SSO
@@ -151,6 +155,9 @@ permission:
 - `evidence/`：截图、trace、console/network 导出
 
 对话内只输出 ≤40 行摘要：`模式 | 用例总数/通过/失败 | S1–S4 数量 | 报告路径`，其余进文件。
+
+结束 dispatch memory write（不阻塞）:
+  Task(memory, "沉淀新发现", "mode=write; scope=repo; repo=<仓库根目录名>; kind=pitfall; source=task-end; message=[目标系统/页面/新发现的坑]")
 
 ## 安全铁律
 - 只对用户确认过的非生产环境操作；不确定就停

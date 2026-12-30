@@ -27,7 +27,16 @@
 | story-executor                               | 逐故事实现（D1–D4，见下节）               | `Task("story-executor", ...)`                       |
 | code-reviewer                                | 实现完成后独立审查（profile=feature）    | `Task("code-reviewer", ...)`                        |
 | branch-finisher                              | 分支收尾                                | `Task("branch-finisher", ...)`                      |
+| memory                                       | 记忆检索/写入/蒸馏（Mem0）              | `Task("memory", ...)`                               |
 | metis / momus / explore / librarian / oracle | 预判 / 评审 / 搜索 / 文档 / 调试与架构咨询 | `@metis / @momus / @explore / @librarian / @oracle` |
+
+## 记忆（Mem0）
+
+- 服务靠 skill `memory` + subagent `memory`（`Task("memory", ...)`）；不手写 curl。
+- 新任务/新故事开始检索一次注入（3-5 条线索），阶段收尾批量写回。
+- 作用域：`repo:<仓库根目录名>` 存本仓库事实，`global` 存跨仓库通用经验（拿不准写 repo）。
+- 记忆只是线索，接口/行号/配置须回源码核对；不存密钥等敏感信息。
+- 失败/超时打印 `MEMORY_SKIPPED` 跳过，绝不阻塞；首次/增量索引仅用户显式触发。
 
 ## Subagent 状态处理与 dispatch 模板
 

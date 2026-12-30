@@ -9,6 +9,7 @@ permission:
   bash: allow
   task:
     oracle: allow
+    memory: allow
 ---
 
 # Story-Executor — 故事执行 Agent
@@ -37,6 +38,9 @@ permission:
 - AC 锁定不改。
 
 ### D1/4: 设计
+D1 前 dispatch memory search（不阻塞；命中须回源码核对）:
+  Task(memory, "检索故事相关记忆", "mode=search; query=[故事目标/涉及模块]; repo=<仓库根目录名>; scope=repo; top_k=5")
+  取 3-5 条线索注入设计；无命中/MEMORY_SKIPPED 继续
 写临时设计文档：`/tmp/opencode/<repo>/<日期>-<epic>-S<n>.md`（`<repo>`=仓库根目录名；Fix 用 `<日期>-fix-<issue或slug>.md`；轻量档用 `<日期>-light-<slug>.md`）。
 内容：领域模型/类；类关系（含已有类）；职责分配（design 三问）；新功能归属（挂已有类或新建类）；新类与已有代码如何衔接；公开接口契约：前置/后置/不变式/错误语义；模式选型过 YAGNI 三问（不引入则写「不需要」）；可选类图。
 通过条件：
@@ -121,6 +125,7 @@ GREEN 通过即进入下一故事。结构在 D1 确定，不设独立重构阶�
   ```
   同样英文。
 - **逐故事状态清单**：批次结束返回编排者时产出（DONE / BLOCKED，Blocked 附原因）。
+- **记忆回写**：commit 前 dispatch memory write（不阻塞）蒸馏本批 1-5 条新知识（kind=architecture|build|pitfall|decision，source=task-end）；本仓库事实写 scope=repo，通用经验写 scope=global（带来源 repo/tags）；失败 `MEMORY_SKIPPED` 不阻塞。
 
 ## 输入契约
 编排者（Feature / Fix）经 dispatch 传入以下字段，严格按此执行：

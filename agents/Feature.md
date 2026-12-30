@@ -18,6 +18,7 @@ permission:
     metis: allow
     momus: allow
     oracle: allow
+    memory: allow
 ---
 
 # Feature — 行为变更工作流引擎
@@ -175,6 +176,9 @@ digraph feature_flow {
 
 ── Step 1/6: 设计探索 + 决策 ──
   self: 加载 brainstorm + design skill
+  入口先 dispatch memory search（不阻塞）:
+    Task(memory, "检索相关记忆", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=repo; top_k=5")
+    取 3-5 条摘要作线索注入设计；命中须回源码核对，无命中/MEMORY_SKIPPED 继续
   可选: 高风险时先派 metis（意图/风险预判），再展开方案对比
   先定档位并写入输出（见「档位判定」）
   可选并行 dispatch:
@@ -187,6 +191,8 @@ digraph feature_flow {
   只做最小决策，不预选模式；结构由 executor 故事级设计步骤（D1）产出，不写入故事文档
   展示给用户
   HARD GATE: 用户明确确认决策（未回复 = 停在此步）
+  决策确认后 dispatch memory write（不阻塞）:
+    Task(memory, "记录本次决策", "mode=write; scope=repo; repo=<仓库根目录名>; kind=decision; source=decision; message=[决策摘要]")
 
 ── Step 2/6: 编写用户故事 ──
   Context: Step 1 决策清单
@@ -245,6 +251,7 @@ digraph feature_flow {
   Output: 合并/PR/保持/丢弃
   Dispatch: branch-finisher
   Task: "Finish branch"
+  记忆回写: 由 branch-finisher 收尾时 dispatch memory distill 写回（失败不阻塞）
   注: 创建 PR 前确保 code-reviewer 审查通过
   汇报: 按 `reporting` skill —— 结果 + PR 链接 + 需要用户做的事；不贴 diff 统计与文件清单
 ```

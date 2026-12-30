@@ -14,6 +14,7 @@ permission:
     branch-finisher: allow
     explore: allow
     oracle: allow
+    memory: allow
 ---
 
 # Fix — 缺陷修复工作流引擎
@@ -87,6 +88,9 @@ digraph fix_flow {
 
 ```
 ── Step 1/5: 确认可复现 (self) ──
+  入口 dispatch memory search（不阻塞）:
+    Task(memory, "检索相关记忆", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=repo; top_k=5")
+    命中只作线索，须回源码/复现核对；无命中/MEMORY_SKIPPED 继续
   用户未提供复现步骤 → 暂停，要求提供
   已有复现步骤 → 跑一次确认能复现；不能复现 → 停在此步
 
@@ -111,6 +115,9 @@ digraph fix_flow {
   契约（轻量档）: 目标（期望行为 + 复现）/ 范围（根因 file:line + 允许触碰文件）/ 测试计划（RED）/ 明确不做 / SHA 基线 / 测试命令
   每故事走 D1 设计 → D2 测试设计（含覆盖判定）→ 覆盖门 → D3 RED → D4 GREEN（Fix 同样必须走设计步骤；设计文档 `/tmp/opencode/<repo>/<日期>-fix-<issue或slug>.md`）；覆盖判定与补测试在 D2/覆盖门内完成，不转交、不 BLOCKED：能直接写直接补；难测找接缝 → 解依赖 → 写特征测试；解依赖 / 补测与行为改动分开 commit；结构在 D1 确定，不设独立重构阶段
   返还证据: 报告注明「目标代码测试状态：有覆盖 <文件:行> / 原无覆盖→已补测试 <文件:行>（直接补 / 难测→接缝+解依赖+特征测试）/ 新增代码」
+  根因/修复完成后 dispatch memory write（不阻塞）:
+    Task(memory, "沉淀修复经验", "mode=write; scope=repo; repo=<仓库根目录名>; kind=pitfall; source=task-end; message=[根因/修复要点]")
+    可复用通用坑另写 scope=global（带来源 repo/tags）
 
 ── Step 5/5: 审查 & 收尾 ──
   Dispatch: code-reviewer
