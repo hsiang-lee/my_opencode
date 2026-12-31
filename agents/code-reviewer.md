@@ -64,14 +64,15 @@ git diff BASE_SHA..HEAD_SHA
    | 无边界测试 / 内部状态断言 / 无意义测试名 | 仅 happy path；访问 `_private`/`protected`；`test('works')` |
 4. **AI 高发坏味道（每批强制，严禁忽略）**：必须用 `wc -l` 与函数/类规模实测（不得凭感觉跳过），命中一律记 Issue，不得因改动小/时间紧忽略或降为 Minor。**阈值只针对本次 diff 触及的文件及其新增/修改的函数、类；未改动的不报。**
    **阻断阈值只适用于本批新引入的超限**：
-   - 新增文件 / 新增函数 / 新增类超限，或本批修改使原本未超限的代码变超限 → 按下列阈值记 Important / Critical。
+   - 新增函数 / 新增类超限，或本批修改使原本未超限的函数 / 类变超限 → 按下列阈值记 Important / Critical（新增生产文件的文件阈值见下）。
    - 既有超限被本次改动触及（import、调用点、测试字面量等非实质改动）→ 仅记 Minor，并引用/登记 follow-up issue（有编号写编号，无则写「需登记 follow-up」），**不阻断本 PR**。
-   - **文件阈值**只适用于**新增文件**或**本批净增 ≥100 行**的文件；对既有大文件的小改动不按文件总行数阻断。
-   - **测试文件**（`#[cfg(test)]`、`tests.rs`、`*_test.*` 等）不套用生产文件/函数阈值；按项目 AGENTS 约定，允许拆到 `*_tests.rs` / `<stem>/tests.rs`；测试文件 >1000 行仅 Minor 提示。
-   - 若项目提供 limits 检查脚本（如 `scripts/check_limits.sh`），优先复用其结果。
+   - **文件阈值只统计生产代码**：排除 `#[cfg(test)]` 区域与纯测试文件（`*_test.*`、`*_tests.rs`、`<stem>/tests.rs` 等）；按生产代码行数判定。
+   - **文件阈值（只告警不阻断，新增生产文件除外）**：新增生产文件 >500 行 → Important、>1000 行 → Critical；**既有生产文件**即使本批改动后超过 500/1000 行，仅记 Minor 告警并登记/引用 follow-up issue，**不阻断本 PR**（不再按文件总行数或净增 ≥100 行阻断）。
+   - **测试文件**不套用生产文件/函数/类阈值，按项目 AGENTS 约定（允许拆到 `*_tests.rs` / `<stem>/tests.rs`）；项目无约定时仅设高软阈值（>1000 行记 Minor 告警，不阻断）。
+   - 若项目提供 limits 检查脚本（如 `scripts/check_limits.sh`），优先复用其结果，并确认其按生产代码计数。
    - **过大函数**：单函数 >50 行 → Important；>100 行 → Critical；或嵌套 >3 层 / 参数 >4 个 / 做多件事 → Important
    - **过大类**：单类 >300 行 或公开方法 >15 个 → Important；>500 行 → Critical
-   - **过大文件**：单文件 >500 行 → Important；>1000 行 → Critical
+   - **过大文件（生产代码）**：见上「文件阈值」
    - **贫血模型**：Entity/数据类只有 getter/setter、业务规则散落 Service/Util、数据与行为分离 → Important；Service 上千行 → Critical
    - **其他 AI 高发**：复制粘贴近似重复、过度抽象/无调用方冗余防御、死代码、幻觉/不存在 API、吞异常 → Important；明显安全漏洞 → Critical
 5. **测试质量**：只报明显问题（脆弱、不可重复、慢/连真实外部、Mock 过度、共享夹具污染、条件逻辑、断言过多）→ 指向 testing-techniques。
