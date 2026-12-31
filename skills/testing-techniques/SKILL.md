@@ -27,6 +27,7 @@ description: Use when writing unit tests, choosing test doubles or fixtures, or 
 | Null / 已定义 / 永真检查 | `not.toBeNull()` / `toBeDefined()` / `EXPECT_TRUE(true)` | Critical |
 | 无异常检查 | `EXPECT_NO_THROW(fn())` 作为唯一断言 | Critical |
 | 空测试 / Mock 调用断言 | `TEST(X, works) {}`；`verify(mock).called()` 无其它断言 | Critical |
+| 源码文本扫描 / 守卫测试 | `#[test]` 用 `include_str!` / `read_to_string` 读取 `src/**` 生产源码，再以 `contains` / `split` / 去注释 / 括号匹配等断言模块、字段、签名或可见性 | Critical |
 | 断言缺失 / 过弱 | 跑完不断言，或只断言非空 / 非零 | Critical |
 | 仅快乐路径 | 无任何边界 / 错误输入 | Critical |
 | 不可重复 | 同代码多次跑结果不同 | Important |
@@ -43,7 +44,7 @@ description: Use when writing unit tests, choosing test doubles or fixtures, or 
 **命名**（全项目统一一种）：`method_scenario_expected`（`withdraw_insufficientBalance_throws`）/ `should<预期>_when<场景>` / `behavior_under_condition`（`rejects_empty_email`）。判据：陌生人不读测试体也知道「什么被破坏了」。含 `test1` / `works` / `ok` / `and` → 不合格。
 
 **必须测**：公共接口行为、边界、错误路径、状态迁移、契约（前置拒绝 / 后置成立）。
-**不测**：第三方库行为、简单 getter/setter、私有方法与内部状态（走公共入口）、实现细节（调用顺序 / 内部结构）、为此在生产代码加 `#ifdef TEST`。
+**不测**：第三方库行为、简单 getter/setter、私有方法与内部状态（走公共入口）、实现细节（调用顺序 / 内部结构）、为此在生产代码加 `#ifdef TEST`；不得读取生产源码文本做断言（结构/可见性约束交给编译器、类型系统、外部 `rg`/脚本或 CI）。读取 `corpus/**`、`docs/grammar/**`、fixture 数据的测试不在此限。
 
 **边界矩阵**：先写 1 条 golden path；每个校验分支 1 个拒绝 + 1 个接受；数值 0 / 负 / 上界 / 上界+1；集合 空 / 单 / 多；字符串 空 / 空白 / 超长 / 特殊字符。
 

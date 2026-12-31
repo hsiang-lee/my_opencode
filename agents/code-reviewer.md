@@ -55,7 +55,7 @@ git diff BASE_SHA..HEAD_SHA
 按下列顺序，**测试篡改先查**：
 1. **测试篡改**：对照测试规格/设计文档检查 diff 中已有测试是否被修改/删除/放宽断言/改期望值；无用户明确要求或设计文档 + 报告说明 → **Critical**。失败测试只能改生产代码（铁律）。
 2. **AC 覆盖**：以故事为单位（不依赖 commit 边界），逐条核对每故事 AC（Fix / 轻量档对照 BUG_REPORT 目标）是否有对应测试 + 断言/行为匹配 + 通过；缺项/不符 → Critical / Important。
-3. **假测试红灯**：定义见 testing-techniques「假测试判级」；任一出现 → **Critical**。
+3. **假测试红灯**：定义见 testing-techniques「假测试判级」；任一出现 → **Critical**。**源码文本扫描测试**（`#[test]` 用 `include_str!` / `read_to_string` 读取 `src/**` 再断言源码结构/字段/签名/可见性，含去注释、括号扫描等辅助逻辑）直接判 Critical——即使故事文档或 AC 要求“guard 测试”也拒绝，改为行为测试或外部脚本/CI 验证；读取 `corpus/**`、`docs/grammar/**`、fixture 数据除外。
    | 类型 | grep 手法 |
    |-|-|
    | Null / 无异常 / 已定义检查 | `toBeNull()` `not.toBeNull()` `not.toThrow()` `toBeDefined()` `toBeTruthy()` |
