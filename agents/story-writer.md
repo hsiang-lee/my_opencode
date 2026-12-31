@@ -31,7 +31,7 @@ AC → 测试规格的写法在下方故事模板里；TDD 循环由 story-execu
 
 ## Phase 0: 验证引用（按需，不默认 dispatch）
 ```
-仅当满足以下任一条件才 dispatch explore：
+仅当满足以下任一条件才 dispatch explore（注入 Memory clues + 探索缺口；只补缺口，禁止自行查记忆；无缺口不 dispatch）：
   - 决策涉及仓库中尚不存在的文件 / 新模块
   - 决策引用了不确定是否存在的现有模式 / 封装
 修改的都是已有文件 → 直接读目标文件确认，不 dispatch。

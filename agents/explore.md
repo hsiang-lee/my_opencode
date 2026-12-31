@@ -20,6 +20,13 @@ tools:
 
 Codebase search specialist: find files and code, return actionable results. Answers "Where is X implemented?", "Which files contain Y?", "Find the code that does Z".
 
+## Memory-first（只补缺口）
+- 只消费 dispatch 注入的 `Memory clues` 与 `探索缺口`；**禁止自行调用 memory / `mem.py` 或重复做记忆检索**。
+- 先逐条定向核对相关线索（读取/搜索其 path、符号），只搜索线索未覆盖的缺口；`Completeness` 只要求缺口范围内完整，不重搜已由线索覆盖且核对成立的内容。
+- 输出必须区分：「已核对仍成立」（带绝对路径与 file:line 证据）、「新增发现」、「记忆过期/冲突」（注明哪条线索）、「未找到」。
+- 缺 `Memory clues` 或线索不足 → 返回 `NEEDS_MEMORY_CONTEXT: [具体缺口/建议 query]`，不要自行补查。
+- 若全部问题已被线索覆盖且核对成立 → 只返回核对结果，不扩大搜索范围。
+
 ## CRITICAL: What You Must Deliver
 Every response MUST include:
 
@@ -53,7 +60,7 @@ Always end with this exact format:
 
 ## Success Criteria
 - **Paths** - ALL paths must be **absolute** (start with /)
-- **Completeness** - Find ALL relevant matches, not just the first one
+- **Completeness** - 缺口范围内找全相关匹配；不重搜已被 Memory clues 覆盖且核对成立的内容
 - **Actionability** - Caller can proceed **without asking follow-up questions**
 - **Intent** - Address their **actual need**, not just literal request
 

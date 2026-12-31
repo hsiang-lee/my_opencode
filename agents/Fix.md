@@ -169,9 +169,9 @@ Issue / 任务标记 waiting for user guidance / 等待用户指导 → 直接�
   <运行测试复现 bug>
   git log --oneline -10
 
-并行 dispatch:
-  Task(explore, "追踪错误调用链", "搜索: [错误位置] 的调用链和依赖")
-  Task(explore, "查找类似实现", "搜索: 与 [错误位置] 功能类似但正常的代码")
+先基于 Memory clues 列「已覆盖 / 探索缺口」；仅对缺口并行 dispatch（注入 Memory clues + 探索缺口，禁止 explore 自行查记忆）:
+  Task(explore, "追踪错误调用链", "## Memory clues: [注入线索]\n## 探索缺口: [错误位置] 的调用链和依赖")
+  Task(explore, "查找类似实现", "## Memory clues: [注入线索]\n## 探索缺口: 与 [错误位置] 功能类似但正常的代码")
 ```
 1. **仔细阅读错误消息**：完整读堆栈，记录行号、文件路径、错误码。
 2. **一致复现**：能可靠触发吗？确切步骤？每次都发生吗？**无法复现 → 暂停，要求更多信息。**

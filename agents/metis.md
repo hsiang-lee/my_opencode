@@ -41,9 +41,10 @@ permission:
 
 ### 如果是 Feature（新建 / 行为变更）
 先发现模式，再提问题。
-**分析前行动**（dispatch explore/librarian):
-- dispatch explore 搜索代码库中类似实现
-- dispatch librarian 搜索外部最佳实践
+**分析前行动**（仅对记忆未覆盖的「探索缺口」dispatch explore/librarian；必须注入 Memory clues + 探索缺口，禁止子 agent 自行查记忆）:
+- 已有 Memory clues 时先列出已覆盖/缺口；无缺口不 dispatch
+- dispatch explore 仅搜索缺口中的代码库模式
+- dispatch librarian 仅搜索缺口中的外部最佳实践或存疑项
 
 **要问的问题**:
 1. 找到模式 X。新代码应该遵循还是偏离？为什么？
