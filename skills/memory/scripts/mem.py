@@ -103,6 +103,23 @@ def cmd_health(args):
     )
 
 
+def filter_search_results(results, threshold):
+    kept = []
+    for item in results:
+        score = item.get("score")
+        if not isinstance(score, (int, float)) or score >= threshold:
+            kept.append(item)
+    numeric = [item["score"] for item in kept if isinstance(item.get("score"), (int, float))]
+    if not numeric:
+        return kept
+    floor = max(numeric) * 0.7
+    return [
+        item
+        for item in kept
+        if not isinstance(item.get("score"), (int, float)) or item["score"] >= floor
+    ]
+
+
 def cmd_search(args):
     payload = {
         "query": args.query,
@@ -118,7 +135,8 @@ def cmd_search(args):
     if filters:
         payload["filters"] = filters
     data = api_request("POST", "/search", payload)
-    results = (data.get("results") or [])[: args.top_k]
+    results = filter_search_results(data.get("results") or [], args.threshold)
+    results = results[: args.top_k]
     for item in results:
         metadata = item.get("metadata") or {}
         score = item.get("score")
