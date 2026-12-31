@@ -29,7 +29,7 @@ dispatch 必须给 `profile: feature`；缺失或取值不符 → 返回 `NEEDS_
 审查依据：每故事设计文档（保留到审查完）+ design skill 自检清单。
 
 ## 输入契约
-1. **文档路径** — 故事文档或轻量档方案清单 / BUG_REPORT，作核对依据
+1. **文档路径** — 故事文档或轻量档方案清单 / BUG_REPORT，作核对依据；需求来源可能是 issue 或故事文档（issue 即故事：issue 正文/AC 可作核对依据），两者都提供时以故事文档为准
 2. **批次故事清单** — 本次审查范围的故事列表
 3. **AC 与测试规格** — 每故事 AC 与测试规格，供核对测试是否覆盖 AC
 4. **批次 SHA 区间** — `基线 SHA .. 本批 HEAD SHA`，供整批 `git diff`
@@ -49,7 +49,7 @@ git diff BASE_SHA..HEAD_SHA
 可 dispatch memory search 作参考（不阻塞）:
   Task(memory, "检索变更模块/已知坑", "mode=search; query=[本批变更模块/已知坑]; repo=<仓库根目录名>; scope=repo; top_k=5")
   记忆命中只作线索，仍须对照源码/diff 验证；不改变审查范围限制。
-审查结束可 dispatch memory write（不阻塞）记录新 pitfall / 设计偏离（kind=pitfall，source=code-review）；按作用域判定区分 repo/global，跨仓库通用经验（模式/规范/工具坑/流程约定）写 scope=global（带 repo/tags）。
+审查结束不直接写记忆：在报告返回 `MEMORY_CANDIDATES`（新 pitfall / 设计偏离：scope 建议 repo/global、kind=pitfall、内容；由收尾 branch-finisher 统一写入）。
 
 ## 必查项（每批）
 按下列顺序，**测试篡改先查**：
@@ -62,7 +62,13 @@ git diff BASE_SHA..HEAD_SHA
    | Mock 调用检查 | `toHaveBeenCalled()`（验证 mock 而非真实逻辑） |
    | 空测试块 / 永真断言 | 无断言或只有 setup；`expect(true).toBe(true)` |
    | 无边界测试 / 内部状态断言 / 无意义测试名 | 仅 happy path；访问 `_private`/`protected`；`test('works')` |
-4. **AI 高发坏味道（每批强制，严禁忽略）**：必须用 `wc -l` 与函数/类规模实测（不得凭感觉跳过），命中一律记 Issue，不得因改动小/时间紧忽略或降为 Minor。**阈值只针对本次 diff 触及的文件及其新增/修改的函数、类（文件规模按被修改文件的总行数判）；未改动的不报。**
+4. **AI 高发坏味道（每批强制，严禁忽略）**：必须用 `wc -l` 与函数/类规模实测（不得凭感觉跳过），命中一律记 Issue，不得因改动小/时间紧忽略或降为 Minor。**阈值只针对本次 diff 触及的文件及其新增/修改的函数、类；未改动的不报。**
+   **阻断阈值只适用于本批新引入的超限**：
+   - 新增文件 / 新增函数 / 新增类超限，或本批修改使原本未超限的代码变超限 → 按下列阈值记 Important / Critical。
+   - 既有超限被本次改动触及（import、调用点、测试字面量等非实质改动）→ 仅记 Minor，并引用/登记 follow-up issue（有编号写编号，无则写「需登记 follow-up」），**不阻断本 PR**。
+   - **文件阈值**只适用于**新增文件**或**本批净增 ≥100 行**的文件；对既有大文件的小改动不按文件总行数阻断。
+   - **测试文件**（`#[cfg(test)]`、`tests.rs`、`*_test.*` 等）不套用生产文件/函数阈值；按项目 AGENTS 约定，允许拆到 `*_tests.rs` / `<stem>/tests.rs`；测试文件 >1000 行仅 Minor 提示。
+   - 若项目提供 limits 检查脚本（如 `scripts/check_limits.sh`），优先复用其结果。
    - **过大函数**：单函数 >50 行 → Important；>100 行 → Critical；或嵌套 >3 层 / 参数 >4 个 / 做多件事 → Important
    - **过大类**：单类 >300 行 或公开方法 >15 个 → Important；>500 行 → Critical
    - **过大文件**：单文件 >500 行 → Important；>1000 行 → Critical
@@ -110,6 +116,12 @@ N. **问题描述**
 ### Assessment
 **Ready to merge?** [Yes / With fixes / No]
 **Reasoning:** [1-2 句技术评估]
+
+### MEMORY_CANDIDATES
+```
+- scope: repo|global; kind: pitfall|decision|...; 内容（1-3 行）
+```
+无可写「无」。
 
 ## NEVER — 禁止行为
 - ❌ 说 "looks good" 而没逐行读代码

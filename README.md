@@ -47,7 +47,7 @@ Tab 切换:
 | story-executor | 逐故事 D1 设计 → D2 测试设计（含覆盖判定）→ 覆盖门 → D3 RED → D4 GREEN + 批次单 commit；待写或修改的代码必须有测试覆盖（无覆盖自己补，不转交不阻塞） |
 | code-reviewer | 按批次 SHA 区间审查：假测试 + 设计文档对照 + 清洁度 |
 | branch-finisher | 分支收尾 |
-| memory | Mem0 记忆检索/写入/手动蒸馏索引（repo/global 作用域，失败降级不阻塞） |
+| memory | Mem0 记忆检索/写入/手动蒸馏索引（repo/global 作用域，失败降级不阻塞）；写入单点：branch-finisher 收 `MEMORY_CANDIDATES` 查重合并后批量写一次（无分支的 QaExplorer 收尾写一次） |
 | explore / librarian | 代码库搜索 / 外部研究 |
 | metis / momus | 场景与档位预判 / 故事评审（含 AC 映射与契约完整性） |
 | oracle | 战略咨询 |
@@ -102,8 +102,14 @@ Tab 切换:
 ## 使用
 
 - **Fix (bug)**：Tab 切 Fix，给复现步骤。根因调查后判定覆盖：有测试 → story-executor 按 D3/D4 修复；无测试 → Fix 自补安全网（能直接写测试就直接补；难测则找接缝 → 解依赖 → 写特征测试），补完继续修复。
-- **Feature (行为变更)**：Tab 切 Feature，描述功能；按上表定档位后进入对应流程。
+- **Feature (行为变更)**：Tab 切 Feature，描述功能；按上表定档位后进入对应流程。Step 2 有跳过判定门：issue 本身已有明确可验证 AC、范围单一、契约/非目标已锁定时直接跳过 story-writer（需求来源 = issue + Step 1 决策）。
 - **QaExplorer (前端探索测试)**：提供目标 URL 与环境名（必须非生产），产出写入 `docs/qa/`。
+
+### 约定
+
+- **记忆单点写入**：子 agent 不直写，只在报告返回 `MEMORY_CANDIDATES`（scope 建议 / kind / 事实）；branch-finisher 收候选查重合并后批量写一次（QaExplorer 无分支，收尾写一次）。不写未完成/TODO/PR 状态；`index-state` 只由手动 `index` 在 main@HEAD 更新；`MEMORY_SKIPPED` 记 `MEMORY_PENDING` 待下次补写。
+- **自主决策阈值**：档位、分支、命名、机械拆分、清理、follow-up issue 创建等直接决定并汇报；只有架构方向、范围扩张、用户指导项才停下询问。标记 waiting for user guidance 的 issue 直接跳过。
+- **全局配置边界**：修改 `~/.config/opencode/**` 等系统/全局配置须用户明确同意；子 agent 不得自行改动。
 
 ## 文件结构
 

@@ -15,6 +15,7 @@ requires:
 2. **Small** - Target ½-1 day
 3. **Independent** - No circular dependencies
 4. **Testable** - Clear acceptance criteria
+5. **One issue = one vertical story** - 混合清单（多个独立事项）必须拆成多个 issue，不得混在一个 issue
 
 ## Issue Template
 ```markdown
@@ -40,7 +41,13 @@ Understand: scope, users, success. Ask clarifying questions if vague.
 ### 2. Split Vertically
 Foundation → Features → Polish. Each issue must ship alone.
 
-### 3. Detect Repo Type
+### 3. Verify Against Current Main (mandatory before create)
+- 路径、行号、测试名 / 测试计数必须与当前 main 真实一致
+- AC 的可观察路径真实可达（禁止不可达路径 AC，如 #121 类问题）
+- 标题格式干净：无多余引号 / 格式残留
+- 需要等待用户指导的任务，打 label `waiting for user guidance`（或项目约定的等价 label），供编排器跳过
+
+### 4. Detect Repo Type
 ```bash
 # Check if GitHub or GitLab
 git remote -v | head -1
@@ -48,7 +55,7 @@ git remote -v | head -1
 # gitlab.com or other → use glab
 ```
 
-### 4. Create Issues
+### 5. Create Issues
 ⚠️ **NEWLINE FIX:** Always use `--body "$(cat <<'EOF'...)"` (single quotes around EOF).
 
 **GitHub:**
@@ -80,12 +87,18 @@ EOF
 )"
 ```
 
-### 5. Document
+### 6. Document
 ```markdown
 | # | Title | Priority | Status |
 |---|-------|----------|--------|
 | 10 | Login | P0 | Open |
 ```
+
+## Mandatory Checks (before every create)
+- **One issue = one vertical story** — 混合清单 / 多个独立事项 → 拆成多个 issue
+- **Main-accurate references** — 路径 / 行号 / 测试名 / 计数 / AC 可达路径对当前 main 核对一致
+- **Clean title** — 无多余引号 / 格式残留
+- **Waiting tasks** — 等用户指导的任务打 label `waiting for user guidance`（或项目等价 label）
 
 ## Priority
 | Priority | When |
@@ -104,3 +117,7 @@ When vague, ask: scope? users? success criteria? constraints?
 | Vague requirements | Ask before splitting |
 | Horizontal slicing | Each must ship alone |
 | No dependencies | Always list blocking issues |
+| Mixed checklist in one issue | Split into one issue per vertical story |
+| Stale paths / line numbers / test counts | Verify against current main before create |
+| Title with stray quotes / formatting | Clean the title |
+| Waiting on user decision | Add `waiting for user guidance` label |

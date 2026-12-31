@@ -55,7 +55,15 @@ git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
 
 ## Phase 4: Execute (执行选择)
 ### 记忆回写（推送/PR 前，失败不阻塞）
-dispatch memory `distill`（source=task-end）蒸馏本分支 1-5 条新知识，按作用域判定区分 repo/global 写入，带 HEAD commit、branch、paths；不限于 branch 级经验，任何跨仓库通用的工具/流程/模式坑都写 scope=global（带来源 repo/tags）；并更新 `index-state`（infer=false，last_commit=HEAD）。返回 `MEMORY_SKIPPED` 时直接继续收尾。
+**本 agent 是分支最终且唯一写入点**（外层主 agent 与故事实现/审查 agent 均不再写记忆）。
+- **输入**：dispatch 传入的 `MEMORY_CANDIDATES`（来自 story-executor / code-reviewer）+ 自身蒸馏的 1-5 条**未被覆盖**的分支事实。
+- **写入**：统一 dispatch memory write 一次批量写入（source=task-end）：
+  1. 先 `list`/`search` 查重，语义合并重复项；
+  2. 被取代的旧条先 `delete` 再 `add`；
+  3. scope 按作用域判定：只对本仓库成立的事实写 `repo:<仓库名>`；跨仓库通用的工具/流程/模式/约定坑写 `global`（带来源 repo/tags）；带 HEAD commit、branch、paths。
+- **不更新 `index-state`**：index-state 只由合并后手动 index 在 `main@HEAD` 更新；如本分支未合并，保留旧 index-state 不动。
+- **失败**：返回 `MEMORY_SKIPPED` 时，把全部候选追加到 `/tmp/opencode/<repo>/memory-pending.md`，报告 `MEMORY_PENDING`，继续收尾不阻塞。
+- 完成后外层主 agent 不再写记忆。
 ### 选项 1：推送并创建 PR
 **HARD GATE（选项 1 前置）:**
 - 本次变更来自 Feature / Fix → 审查已在其流程内完成，**直接建 PR**，不重新 dispatch code-reviewer
@@ -111,3 +119,5 @@ EOF
 - ❌ 同一分支重复创建 PR
 - ❌ 提前建 PR「让 CI 先跑着」
 - ❌ 不说审查记录来源（流程内 / 本步补审）
+- ❌ 更新 index-state（只由合并后手动 index 在 main@HEAD 更新）
+- ❌ 让外层主 agent 重复写记忆（本 agent 是唯一写入点）

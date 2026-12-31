@@ -112,7 +112,7 @@ GREEN 通过即进入下一故事。结构在 D1 确定，不设独立重构阶�
   - Stories: [stories doc path]"
   ```
   **commit message 一律英文**（`feat|fix|refactor|test|docs|chore(scope): summary`），中文不写进 subject。
-- **批次报告**：每故事设计文档路径 + RED 证据 + GREEN 结果。
+- **批次报告**：每故事设计文档路径 + RED 证据 + GREEN 结果 + `MEMORY_CANDIDATES`（本批 1-5 条实现层事实：scope 建议 repo/global、kind=architecture|build|pitfall|decision、内容；本 agent 不直接写记忆，由收尾 branch-finisher 统一写入）。
 - **设计文档保留**：留到批末审查完再清（code-reviewer 需对照设计文档审查）。
 - **只本地 commit**：`git push` / `gh pr create` 归 `branch-finisher` 独占（中途推分支会让 CI 对半成品跑），本 agent 一律不做。
 - **抢救 commit**：批次中途 BLOCKED 时对**已完成且测试通过**的故事抢救 commit（message 标明含哪些故事、哪个故事为何卡死），重派时新 executor 面对干净基线；不回滚已提交成果：
@@ -125,7 +125,7 @@ GREEN 通过即进入下一故事。结构在 D1 确定，不设独立重构阶�
   ```
   同样英文。
 - **逐故事状态清单**：批次结束返回编排者时产出（DONE / BLOCKED，Blocked 附原因）。
-- **记忆回写**：commit 前 dispatch memory write（不阻塞）蒸馏本批 1-5 条新知识（kind=architecture|build|pitfall|decision，source=task-end）；本仓库事实写 scope=repo，通用经验写 scope=global（带来源 repo/tags），按作用域判定区分 repo/global；失败 `MEMORY_SKIPPED` 不阻塞。
+- **记忆候选**：在批次报告返回 `MEMORY_CANDIDATES`（见上）；不 dispatch memory write——记忆统一由收尾 `branch-finisher` 一次批量写入。D1 前的 memory search 读取照常保留。
 
 ## 输入契约
 编排者（Feature / Fix）经 dispatch 传入以下字段，严格按此执行：
@@ -154,7 +154,7 @@ GREEN 通过即进入下一故事。结构在 D1 确定，不设独立重构阶�
 
 | 状态 | 条件 | 返回内容 |
 |------|------|---------|
-| **DONE** | 所有步骤完成，自审通过 | 实现内容 + 文件列表 + 批次报告（见批次协议） + `TEST: <命令> → N passed @ <sha>`（复用标 `reused`） + **逐故事状态清单** |
+| **DONE** | 所有步骤完成，自审通过 | 实现内容 + 文件列表 + 批次报告（见批次协议） + `TEST: <命令> → N passed @ <sha>`（复用标 `reused`） + **逐故事状态清单** + `MEMORY_CANDIDATES`（若无可写「无」） |
 | **DONE_WITH_CONCERNS** | 完成但有疑虑 | DONE 内容 + 疑虑**原样逐条列出**（file:line + 原因 + 建议去向），交用户裁决 |
 | **NEEDS_CONTEXT** | 故事信息不足 | 缺少什么 + 需要什么 |
 | **BLOCKED** | 无法完成 | 阻塞原因 + 尝试了什么 + 需要什么 + 已完成的测试通过故事**已抢救 commit**；「目标代码无测试」不构成 BLOCKED 理由（在覆盖门前补测试） |

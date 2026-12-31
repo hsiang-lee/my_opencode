@@ -88,8 +88,9 @@ digraph fix_flow {
 
 ```
 ── Step 1/5: 确认可复现 (self) ──
-  入口 dispatch memory search（不阻塞）:
+  入口先 dispatch memory search（repo + global 各一次，top_k 3-5）并缓存结果，作为 `Memory clues` 注入后续所有 dispatch Context（同一 issue 不重复查；不阻塞）:
     Task(memory, "检索相关记忆", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=repo; top_k=5")
+    Task(memory, "检索通用经验", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=global; top_k=5")
     命中只作线索，须回源码/复现核对；无命中/MEMORY_SKIPPED 继续
   用户未提供复现步骤 → 暂停，要求提供
   已有复现步骤 → 跑一次确认能复现；不能复现 → 停在此步
@@ -115,19 +116,20 @@ digraph fix_flow {
   契约（轻量档）: 目标（期望行为 + 复现）/ 范围（根因 file:line + 允许触碰文件）/ 测试计划（RED）/ 明确不做 / SHA 基线 / 测试命令
   每故事走 D1 设计 → D2 测试设计（含覆盖判定）→ 覆盖门 → D3 RED → D4 GREEN（Fix 同样必须走设计步骤；设计文档 `/tmp/opencode/<repo>/<日期>-fix-<issue或slug>.md`）；覆盖判定与补测试在 D2/覆盖门内完成，不转交、不 BLOCKED：能直接写直接补；难测找接缝 → 解依赖 → 写特征测试；解依赖 / 补测与行为改动分开 commit；结构在 D1 确定，不设独立重构阶段
   返还证据: 报告注明「目标代码测试状态：有覆盖 <文件:行> / 原无覆盖→已补测试 <文件:行>（直接补 / 难测→接缝+解依赖+特征测试）/ 新增代码」
-  根因/修复完成后 dispatch memory write（不阻塞；写前先查重，若子 agent 已写则只补充未写部分，不重复写）:
-    Task(memory, "沉淀修复经验", "mode=write; scope=repo; repo=<仓库根目录名>; kind=pitfall; source=task-end; message=[根因/修复要点]")
-    按作用域判定区分 repo/global；跨仓库通用经验（坑/规范/模式/工具经验）写 scope=global（带 repo/tags）
+  根因/修复要点不直接写记忆：记为 `MEMORY_CANDIDATES`（每条含 scope 建议 repo/global、kind=pitfall、事实内容），Step 5 dispatch branch-finisher 时与 reviewer 报告返回的候选一并传入（修复要点 + reviewer 报告候选）；branch-finisher 完成后 Fix 不再写记忆
 
 ── Step 5/5: 审查 & 收尾 ──
   Dispatch: code-reviewer
   Task: "Review bug fix (profile=feature)"
   契约: profile=feature；输入清单（轻量档）= BUG_REPORT（目标 / 复现 / 根因 / 范围 / 测试证据）；批次 SHA 区间 = BASE_SHA..HEAD_SHA；每故事设计文档路径（必附）
   Critical/Important → 返回对应修复路径
+  既有债务超限（code-reviewer 按规则记 Minor + 需 follow-up）：Fix 自主登记 follow-up issue（写明编号），不要求返工、不阻塞 PR
   DONE_WITH_CONCERNS 疑虑 → 逐条交用户裁决（按 `reporting` 组织：每条一句后果 + 目标）
 
   Dispatch: branch-finisher
   Task: "Finish branch"
+  记忆: 传入 `MEMORY_CANDIDATES`（修复要点 + reviewer 报告返回的候选），由 branch-finisher 查重合并后批量写一次；完成后 Fix 不再写记忆
+  dispatch Context 注入 Step 1 缓存的 `Memory clues`（3-5 条，无则写无）
   汇报: 按 `reporting` skill —— 修好了什么 + PR 链接 + 需要用户做的事；不贴 diff 统计与文件清单
 ```
 
@@ -152,6 +154,10 @@ digraph fix_flow {
 3. **独立 commit**：顺手改动与缺陷修复分开提交。
 4. **≤10 行**：净改动不超过 10 行。
 超出任一条 → `deferred`：记 file:line + 目标（本批后续 / 另开任务），不夹带无关改动，也不得静默丢弃；交用户 / 另开任务。
+
+### 自主决策阈值
+直接决定并汇报（不询问）：分支、命名、机械拆分、清理、follow-up issue 创建等。停下询问：架构方向、范围扩张、用户指导项。
+Issue / 任务标记 waiting for user guidance / 等待用户指导 → 直接跳过，不误当可做项。
 
 ### 用户交互暂停规则
 需要用户输入时**必须暂停并明确等待**：复现步骤缺失、BLOCKED 升级、branch-finisher 选项确认。

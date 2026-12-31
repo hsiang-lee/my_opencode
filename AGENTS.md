@@ -32,12 +32,13 @@
 
 ## 记忆（Mem0）
 
-- 服务靠 skill `memory` + subagent `memory`（`Task("memory", ...)`）；不手写 curl。
-- 新任务/新故事开始检索一次注入（3-5 条线索），阶段收尾批量写回。
-- 作用域：`repo:<仓库名>` 存只对本仓库成立的事实（路径、接口/类名、本仓构建/测试命令、账号/端口等）；凡是跨仓库仍可复用、值得记住的知识都写 `global`（带来源 `repo` + `tags`：工具链/CLI 坑、构建/CI 配置、库用法约束、流程规范/团队约定、通用设计/架构模式、排查套路、环境/依赖坑）；拿不准或有私有细节写 repo；global 不放仓库私有路径/接口/密钥。来源不限阶段。
-- 记忆只是线索，接口/行号/配置须回源码核对；不存密钥等敏感信息。
-- 失败/超时打印 `MEMORY_SKIPPED` 跳过，绝不阻塞；首次/增量索引仅用户显式触发。
-- 外层 agent 写记忆前先查重：子 agent 已写过的内容不重复写，只补充未写部分。
+- 服务靠 skill `memory` + subagent `memory`（`Task("memory", ...)`）；**禁止手写 HTTP/curl/fetch**，只能 `Task("memory", ...)` 或 `scripts/mem.py`。
+- **单点写入**：除收尾 `branch-finisher` 外，子 agent 不直接写记忆，只在报告返回 `MEMORY_CANDIDATES`（每条含 scope 建议 repo/global、kind、事实内容）；阶段内不写记忆（禁止嵌套 dispatch memory write）。
+- `branch-finisher` 是分支唯一最终写入点：dispatch 时传入 `MEMORY_CANDIDATES`（汇总各步决策与报告候选），先查重合并后批量写一次；无分支收尾的场景（QaExplorer）由入口收尾写一次。外层写完/收尾后不再写；**禁止写进行中/未完成/TODO/PR 状态**。
+- `index-state` 只由合并后的手动 `index` 在 main@HEAD 更新（`branch-finisher` 不更新）。
+- `MEMORY_SKIPPED` → 记 `MEMORY_PENDING` 到 `/tmp/opencode/<repo>/memory-pending.md`，下次补写。
+- 新任务/新故事/新 issue 开始**先**检索一次（repo + global 各一次，top_k 3–5），结果缓存并作为 `Memory clues` 注入所有 dispatch Context，同一 issue 不重复查；记忆只是线索，接口/行号/配置须回源码核对；不存密钥等敏感信息。
+- 作用域硬判定：本仓库事实（含本仓路径、符号、类名、接口名、项目特有行为）→ `repo:<仓库名>`；`global` 只放无项目私有细节的通用知识（工具链/CLI 坑、构建/CI 配置、库用法约束、流程规范/团队约定、通用设计/架构模式、排查套路、环境/依赖坑），带来源 `repo` + `tags`；拿不准或有私有细节写 repo。首次/增量索引仅用户显式触发。
 
 ## Subagent 状态处理与 dispatch 模板
 
@@ -45,11 +46,12 @@
 Task(agent, "描述",
   "## Task: [做什么]
    ## Context: [精选背景: 项目概述1句 + 相关模式 + 依赖 + 文件路径]
+   ## Memory clues: [任务开始检索到的 3-5 条记忆线索；无则写无]
    ## Skill: 由 subagent 自身声明，不在此指定
    ## Output: [格式]")
 ```
 
-反模式：❌ 让 subagent 自己探索已知的 ❌ 倾倒全部上下文 ❌ 不提供任何上下文。
+反模式：❌ 让 subagent 自己探索已知的 ❌ 倾倒全部上下文 ❌ 不提供任何上下文 ❌ 阶段内让子 agent 写记忆（只在报告返回 `MEMORY_CANDIDATES`）。
 
 | 状态                   | 行动                                                                    |
 | ---------------------- | ----------------------------------------------------------------------- |
@@ -89,6 +91,7 @@ Task(agent, "描述",
 ## 红线
 
 - 禁止直推 main / master，一律 PR/MR。
+- 修改系统/全局配置（`~/.config/opencode/**` 等）必须获得用户明确同意；子 agent 不得自行改动。
 - 禁止 `git checkout` / `git restore` 丢弃改动；暂存用 `git stash`。
 - 删改一行前先答：它做什么？没有它会怎样？删分配前先找到释放点。
 - 修完 A 仍有问题 → 重查根因，不顺手改 B；每个 bug 单独验证。
