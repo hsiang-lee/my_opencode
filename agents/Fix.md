@@ -88,7 +88,7 @@ digraph fix_flow {
 
 ```
 ── Step 1/5: 确认可复现 (self) ──
-  入口先 dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存结果，作为 `Memory clues` 注入后续所有 dispatch Context（注入取最相关 3-5 条；同一 issue 不重复查；不阻塞）:
+  入口先 dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存结果，作为 `Memory clues` 注入后续所有 dispatch Context（默认取最相关 3-5 条；高分项超过 5 条时全部保留，同主题合并，上限 10 条，超出按 score 截断并注明省略总数；同一 issue 不重复查；不阻塞）:
     Task(memory, "检索相关记忆", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=repo; top_k=10")
     Task(memory, "检索通用经验", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=global; top_k=10")
     命中只作线索，须回源码/复现核对；无命中/MEMORY_SKIPPED 继续
@@ -129,7 +129,7 @@ digraph fix_flow {
   Dispatch: branch-finisher
   Task: "Finish branch"
   记忆: 传入 `MEMORY_CANDIDATES`（修复要点 + reviewer 报告返回的候选），由 branch-finisher 查重合并后批量写一次；完成后 Fix 不再写记忆
-  dispatch Context 注入 Step 1 缓存的 `Memory clues`（3-5 条，无则写无）
+  dispatch Context 注入 Step 1 缓存的 `Memory clues`（默认 3-5 条，高分项超过 5 条时全部保留至上限 10 条，无则写无）
   汇报: 按 `reporting` skill —— 修好了什么 + PR 链接 + 需要用户做的事；不贴 diff 统计与文件清单
 ```
 

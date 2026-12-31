@@ -37,7 +37,7 @@
 - `branch-finisher` 是分支唯一最终写入点：dispatch 时传入 `MEMORY_CANDIDATES`（汇总各步决策与报告候选），先查重合并后批量写一次；无分支收尾的场景（QaExplorer）由入口收尾写一次。外层写完/收尾后不再写；**禁止写进行中/未完成/TODO/PR 状态**。
 - `index-state` 只由合并后的手动 `index` 在 main@HEAD 更新（`branch-finisher` 不更新）。
 - `MEMORY_SKIPPED` → 记 `MEMORY_PENDING` 到 `/tmp/opencode/<repo>/memory-pending.md`，下次补写。
-- 新任务/新故事/新 issue 开始**先**检索一次（repo + global 各一次，top_k=10 候选池，注入最相关 3-5 条），结果缓存并作为 `Memory clues` 注入所有 dispatch Context，同一 issue 不重复查；记忆只是线索，接口/行号/配置须回源码核对；不存密钥等敏感信息。
+- 新任务/新故事/新 issue 开始**先**检索一次（repo + global 各一次，top_k=10 候选池），结果缓存并作为 `Memory clues` 注入所有 dispatch Context：默认目标 3-5 条；高分相关超过 5 条时**不硬截断**，全部保留（同主题合并，上限 10 条，超出按 score 截断并注明省略总数），禁止仅因数量丢弃高分项；同一 issue 不重复查。记忆只是线索，接口/行号/配置须回源码核对；不存密钥等敏感信息。
 - 作用域硬判定：本仓库事实（含本仓路径、符号、类名、接口名、项目特有行为）→ `repo:<仓库名>`；`global` 只放无项目私有细节的通用知识（工具链/CLI 坑、构建/CI 配置、库用法约束、流程规范/团队约定、通用设计/架构模式、排查套路、环境/依赖坑），带来源 `repo` + `tags`；拿不准或有私有细节写 repo。首次/增量索引仅用户显式触发。
 
 ## Subagent 状态处理与 dispatch 模板
@@ -46,7 +46,7 @@
 Task(agent, "描述",
   "## Task: [做什么]
    ## Context: [精选背景: 项目概述1句 + 相关模式 + 依赖 + 文件路径]
-   ## Memory clues: [任务开始检索到的 3-5 条记忆线索；无则写无]
+   ## Memory clues: [任务开始检索到的相关记忆线索（默认 3-5 条；高分项超过 5 条时全部保留，上限 10 条）；无则写无]
    ## Skill: 由 subagent 自身声明，不在此指定
    ## Output: [格式]")
 ```

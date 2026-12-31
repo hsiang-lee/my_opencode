@@ -182,10 +182,10 @@ digraph feature_flow {
 
 ── Step 1/6: 设计探索 + 决策 ──
   self: 加载 brainstorm + design skill
-  新任务开始**先** dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存结果，作为 `Memory clues` 注入后续 Step 2–5 的所有 dispatch Context（注入取最相关 3-5 条）:
+  新任务开始**先** dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存结果，作为 `Memory clues` 注入后续 Step 2–5 的所有 dispatch Context（默认取最相关 3-5 条；高分项超过 5 条时全部保留，同主题合并，上限 10 条，超出按 score 截断并注明省略总数）:
     Task(memory, "检索相关记忆", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=repo; top_k=10")
     Task(memory, "检索通用经验", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=global; top_k=10")
-    取 3-5 条摘要作线索注入设计；同一 issue 不重复查；命中须回源码核对，无命中/MEMORY_SKIPPED 继续
+    按上述规则挑选线索注入设计；同一 issue 不重复查；命中须回源码核对，无命中/MEMORY_SKIPPED 继续
   可选: 高风险时先派 metis（意图/风险预判），再展开方案对比
   先定档位并写入输出（见「档位判定」）
   可选并行 dispatch:
@@ -244,7 +244,7 @@ digraph feature_flow {
     - 方案确认清单: 目标 / 范围 / 涉及文件 / 测试计划 / 明确不做
     - AC 与测试规格: [方案确认清单的「测试计划」]
     - SHA 基线: [本次 commit 起点]
-  dispatch 原则: **全文携带**仅 需求来源 + 批次故事清单 + SHA 基线（轻量档：方案确认清单 + SHA 基线），其余一律**引用不复制**；所有 dispatch 的 Context 注入 Step 1 缓存的 `Memory clues`（3-5 条，无则写无）
+  dispatch 原则: **全文携带**仅 需求来源 + 批次故事清单 + SHA 基线（轻量档：方案确认清单 + SHA 基线），其余一律**引用不复制**；所有 dispatch 的 Context 注入 Step 1 缓存的 `Memory clues`（默认 3-5 条，高分项超过 5 条时全部保留至上限 10 条，无则写无）
   批次协议: 批内逐故事按 D1–D4 红绿流程整体执行 → 批次单 commit; 部分 BLOCKED → 抢救 commit + 逐故事状态清单
   返还要求: 报告必须有每故事设计文档路径 + RED 证据（失败测试名 + 失败原因）+ GREEN 结果 → 缺证据 = 退回重做
   节奏: 一个 Epic 目标 **2-4 批 / 2-4 次 commit**；不为单个故事开批（轻量档单批即完成）
