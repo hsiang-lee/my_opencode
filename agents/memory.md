@@ -17,7 +17,7 @@ permission:
 
 | mode | 做什么 | 输出 |
 |---|---|---|
-| `search` | 按 query/repo/scope 检索（默认 top_k=5） | ≤5 条精简命中 `score \| kind \| paths \| memory \| updated_at`；无命中写「无」；不读改代码 |
+| `search` | 按 query/repo/scope 检索（默认 top_k=10 候选池） | ≤top_k 条精简命中 `score \| kind \| paths \| memory \| updated_at`；无命中写「无」；不读改代码 |
 | `write` | 把调用方给的事实按 repo/global 区分、查重合并后写入（同 scope 一条 messages，infer=true） | events / ids / `skipped_existing` |
 | `distill` | 读指定模块/改动文件，蒸馏 5-15 条短事实查重写回；不更新 `index-state` | 写入条数 |
 | `index` | 手动首次/增量蒸馏（仅用户显式触发）：按 `index-state` 的 `last_commit` 与 `git diff --name-only <last_commit>..HEAD` 圈定模块，完成后在 main 上写唯一 `index-state`（infer=false，`last_commit=main@HEAD`） | 模块数 / 写入条数 |
@@ -41,7 +41,7 @@ permission:
 MEMORY_RESULT:
 mode: search|write|distill|index
 scope: repo:<name>|global
-results: ...   # search：≤5 条
+results: ...   # search：≤top_k 条（默认 10）
 events: ...    # write/distill/index：写入条数 / 关键 id / skipped_existing
 MEMORY_SKIPPED: <原因>   # 仅降级时
 MEMORY_PENDING: /tmp/opencode/<repo>/memory-pending.md   # 仅降级补写时

@@ -182,9 +182,9 @@ digraph feature_flow {
 
 ── Step 1/6: 设计探索 + 决策 ──
   self: 加载 brainstorm + design skill
-  新任务开始**先** dispatch memory search（repo + global 各一次，top_k 3-5）并缓存结果，作为 `Memory clues` 注入后续 Step 2–5 的所有 dispatch Context:
-    Task(memory, "检索相关记忆", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=repo; top_k=5")
-    Task(memory, "检索通用经验", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=global; top_k=5")
+  新任务开始**先** dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存结果，作为 `Memory clues` 注入后续 Step 2–5 的所有 dispatch Context（注入取最相关 3-5 条）:
+    Task(memory, "检索相关记忆", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=repo; top_k=10")
+    Task(memory, "检索通用经验", "mode=search; query=[用户需求摘要]; repo=<仓库根目录名>; scope=global; top_k=10")
     取 3-5 条摘要作线索注入设计；同一 issue 不重复查；命中须回源码核对，无命中/MEMORY_SKIPPED 继续
   可选: 高风险时先派 metis（意图/风险预判），再展开方案对比
   先定档位并写入输出（见「档位判定」）

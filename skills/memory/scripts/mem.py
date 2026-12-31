@@ -249,7 +249,7 @@ def build_parser():
     search.add_argument("--repo", required=True)
     search.add_argument("--scope", choices=["repo", "global"], default="repo")
     search.add_argument("--kind")
-    search.add_argument("--top-k", type=int, default=5)
+    search.add_argument("--top-k", type=int, default=10)
     search.add_argument("--threshold", type=float, default=0.35)
     search.add_argument("--tag")
     search.set_defaults(func=cmd_search)

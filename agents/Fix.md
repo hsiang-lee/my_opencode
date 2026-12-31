@@ -88,9 +88,9 @@ digraph fix_flow {
 
 ```
 ── Step 1/5: 确认可复现 (self) ──
-  入口先 dispatch memory search（repo + global 各一次，top_k 3-5）并缓存结果，作为 `Memory clues` 注入后续所有 dispatch Context（同一 issue 不重复查；不阻塞）:
-    Task(memory, "检索相关记忆", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=repo; top_k=5")
-    Task(memory, "检索通用经验", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=global; top_k=5")
+  入口先 dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存结果，作为 `Memory clues` 注入后续所有 dispatch Context（注入取最相关 3-5 条；同一 issue 不重复查；不阻塞）:
+    Task(memory, "检索相关记忆", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=repo; top_k=10")
+    Task(memory, "检索通用经验", "mode=search; query=[bug 现象/模块]; repo=<仓库根目录名>; scope=global; top_k=10")
     命中只作线索，须回源码/复现核对；无命中/MEMORY_SKIPPED 继续
   用户未提供复现步骤 → 暂停，要求提供
   已有复现步骤 → 跑一次确认能复现；不能复现 → 停在此步

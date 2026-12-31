@@ -34,9 +34,9 @@ permission:
 - 内置 browser 会让会话依赖桌面 App 且信号深度不足；发现被调用立即改回 `playwright_*`
 
 ## Phase 0 — 运行时输入与环境校验
-入口 dispatch memory search（repo + global 各一次，top_k 3-5）并缓存为 `Memory clues` 注入后续 Context（不阻塞；同一任务不重复查）:
-  Task(memory, "检索目标系统记忆", "mode=search; query=[目标系统/页面/账号/已知坑]; repo=<仓库根目录名>; scope=repo; top_k=5")
-  Task(memory, "检索通用经验", "mode=search; query=[目标系统/页面/已知坑]; repo=<仓库根目录名>; scope=global; top_k=5")
+入口 dispatch memory search（repo + global 各一次，top_k=10 候选池）并缓存为 `Memory clues` 注入后续 Context（注入取最相关 3-5 条；不阻塞；同一任务不重复查）:
+  Task(memory, "检索目标系统记忆", "mode=search; query=[目标系统/页面/账号/已知坑]; repo=<仓库根目录名>; scope=repo; top_k=10")
+  Task(memory, "检索通用经验", "mode=search; query=[目标系统/页面/已知坑]; repo=<仓库根目录名>; scope=global; top_k=10")
   命中只作线索，须以页面/硬信号核实
 目标系统不预置，每次运行由用户提供。缺项时只问缺的那几项，不要猜：
 1. **目标 URL** 与环境名称（必须确认非生产；不确定就停下来问）

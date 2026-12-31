@@ -45,7 +45,7 @@ python3 skills/memory/scripts/mem.py <command> ...
 | 命令 | 用途 |
 |---|---|
 | `health` | GET /health，打印 status/models 摘要；失败打印 `MEMORY_SKIPPED` 退出 0 |
-| `search --query Q --repo <name> [--scope repo/global] [--kind K] [--tag T] [--top-k 5] [--threshold 0.35]` | 语义检索；输出 `score \| kind \| paths \| memory \| updated_at`，限 top_k 条 |
+| `search --query Q --repo <name> [--scope repo/global] [--kind K] [--tag T] [--top-k 10] [--threshold 0.35]` | 语义检索；输出 `score \| kind \| paths \| memory \| updated_at`，限 top_k 条 |
 | `add --scope repo/global --repo <name> --kind K --source S [--commit C] [--branch B] [--paths a,b] [--tags x,y] [--infer true/false] [--message TEXT]` | 写入一条事实（省略 `--message` 从 stdin 读）；打印 event/id/memory |
 | `list --repo <name> [--scope repo/global] [--kind K] [--top-k 100]` | 列出记忆（含 id/内容） |
 | `graph --repo <name> [--scope repo/global]` | 图谱关系 |
@@ -53,7 +53,8 @@ python3 skills/memory/scripts/mem.py <command> ...
 
 ## 读（检索）
 
-- 新任务 / 新故事开始时查一次，默认 `top_k=5`、`threshold=0.3-0.4`；同一任务缓存结果，不重复查。
+- 新任务 / 新故事开始时查一次，默认 `top_k=10`（候选池，避免只取 5 条漏掉相关项）、`threshold=0.3-0.4`；注入/摘要只取最相关 3-5 条；同一任务缓存结果，不重复查。
+- 写前查重可用 `search top_k=20` 或 `list`（默认 100 条），不只看前 5 条。
 - 命中只作**线索**：接口签名、行号、配置、命令须回源码或实际执行核对。
 
 ## 写（沉淀）
