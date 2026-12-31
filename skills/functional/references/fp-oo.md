@@ -1,11 +1,9 @@
 # FP 与 OO — 差异、协作与互相简化
-
 回到索引: [../SKILL.md](../SKILL.md)
 
 两者正交，不是替代关系。选型看「这层代码在做什么」，不看个人偏好。
 
 ## 核心差异（6 维）
-
 | 维度 | OO | FP |
 |------|----|----|
 | 核心抽象 | 对象 = 状态 + 行为 | 函数 = 输入到输出的变换 |
@@ -16,7 +14,6 @@
 | 多态实现 | 子类型多态（虚函数 / trait object） | 参数多态（泛型）+ 特设多态（trait bound） |
 
 ## 协作矩阵 — 同一系统里各管一段
-
 | 场景 | 用 OO 的部分 | 用 FP 的部分 |
 |------|-------------|-------------|
 | 领域模型 | 实体、值对象、聚合封装状态与不变量 | 领域服务内部的计算用纯函数 |
@@ -27,7 +24,6 @@
 范式选型见 [SKILL.md §1](../SKILL.md#1-范式选型)，本文件只讲协作边界。
 
 ## 策略模式的 FP 简化
-
 实现数量少、不需要运行期反射时，接口 + 实现类往往只剩一个方法，可直接传函数。
 
 **C++**
@@ -41,7 +37,6 @@ double checkout_oo(double total, const Discount& d) { return d.apply(total); }
 template <class F> double checkout(double total, F f) { return f(total); }
 double total = checkout(100.0, [](double p) { return p * 0.9; });
 ```
-
 **Rust**
 ```rust
 trait Discount { fn apply(&self, price: f64) -> f64; }
@@ -54,7 +49,6 @@ let total = checkout(100.0, |p| p * 0.9);
 ```
 
 ## 命令模式的 FP 简化
-
 命令只需「无参可调用」时，用 `map<名字, 函数>` 替代一个命令类层次 + 工厂。
 
 **C++**
@@ -63,7 +57,6 @@ std::map<std::string, std::function<void()>> commands;
 commands["save"] = [] { /* save */ };
 commands.at("save")();
 ```
-
 **Rust**
 ```rust
 use std::collections::HashMap;

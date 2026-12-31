@@ -38,7 +38,7 @@ cp "${SCRIPT_DIR}/AGENTS.md" "${OPENCODE_DIR}/AGENTS.md"
 echo "      ✅ 完成"
 
 # 6. 合并运行期配置：subagent_depth
-# 默认值为 1，story-executor(depth 1) 派发 smell-scout/refactor(depth 2) 会被拒绝
+# 默认值为 1，story-executor(depth 1) 咨询 oracle(depth 2) 会被拒绝
 CONFIG_FILE="${OPENCODE_DIR}/opencode.json"
 echo "[6/6] 合并配置: ${CONFIG_FILE} → experimental.subagent_depth=2"
 if command -v python3 >/dev/null 2>&1; then

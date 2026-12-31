@@ -5,10 +5,9 @@ description: Use when managing C++ dependencies with vcpkg, creating custom port
 
 # vcpkg C++ 包管理工具
 
-vcpkg 是微软开发的 C++ 包管理器，主要用于管理 Windows/Linux/macOS 上的 C++ 依赖。
+vcpkg 是微软的 C++ 包管理器，管理 Windows/Linux/macOS 依赖。
 
 ## 常用命令
-
 | 命令 | 说明 |
 |------|------|
 | `vcpkg search` | 搜索可用包 |
@@ -23,17 +22,13 @@ vcpkg 是微软开发的 C++ 包管理器，主要用于管理 Windows/Linux/mac
 # 安装并集成到 CMake 项目
 vcpkg install jsoncpp
 vcpkg integrate install
-
 # 搜索包
 vcpkg search json
 ```
-
 > **注意：** 推荐使用 CMakePresets + manifest 模式（参见下方「CMakePresets 集成」），全局集成仅用于快速测试。
 
 ## 项目 vcpkg.json
-
 项目根目录放置 `vcpkg.json` 声明依赖：
-
 ```json
 {
   "name": "my-project",
@@ -45,19 +40,15 @@ vcpkg search json
   ]
 }
 ```
-
 ```bash
 vcpkg install
 ```
-
 要配置自定义 Registry，参见下方 `自定义 Registry` 章节。
 
 ## CMakePresets 集成
-
-推荐使用 CMakePresets.json 统一管理 vcpkg 构建配置，避免手动指定工具链。
+推荐使用 CMakePresets.json 统一管理 vcpkg 构建配置：
 
 ### Preset 配置
-
 ```json
 {
   "version": 3,
@@ -94,14 +85,12 @@ vcpkg install
   ]
 }
 ```
-
 ```bash
 cmake --preset linux-x86-release
 cmake --build build
 ```
 
 ### 跨平台 Triplet 配置
-
 | Triplet | 用途 |
 |---------|------|
 | `x64-linux` | Linux x86_64 |
@@ -111,7 +100,6 @@ cmake --build build
 | `wasm32-emscripten` | WebAssembly |
 
 QNX 交叉编译示例：
-
 ```json
 "cacheVariables": {
   "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
@@ -122,7 +110,6 @@ QNX 交叉编译示例：
 ```
 
 ### ✅ 正确用法：find_package + target_link_libraries
-
 ```cmake
 # 先 find_package
 find_package(fmt CONFIG REQUIRED)
@@ -139,11 +126,9 @@ target_link_libraries(myapp PRIVATE
     OpenSSL::SSL
 )
 ```
-
 vcpkg 安装的库在 `build/vcpkg_installed/x64-linux/share/` 下有 `<package>Config.cmake` 文件，`find_package` 自动查找。
 
 来自 esmini 项目实际案例：
-
 ```cmake
 find_package(fmt CONFIG REQUIRED)           # → fmt::fmt
 find_package(pugixml CONFIG REQUIRED)        # → pugixml::pugixml
@@ -152,56 +137,37 @@ find_package(GTest CONFIG REQUIRED)          # → GTest::gtest
 ```
 
 ### ❌ 严禁做法：手动指定路径
-
 以下做法**极其错误，禁止使用**：
-
 ```cmake
 # ❌ 手动指定 include 路径
 target_include_directories(myapp PRIVATE /path/to/vcpkg/installed/x64-linux/include)
-
 # ❌ 手动指定库文件路径
 target_link_directories(myapp PRIVATE /path/to/vcpkg/installed/x64-linux/lib)
 target_link_libraries(myapp /path/to/vcpkg/installed/x64-linux/lib/libfmt.a)
-
 # ❌ 手动设置变量绕过 vcpkg
 set(OpenCV_DIR /custom/path/to/opencv)
 ```
-
-**原因：** vcpkg 通过 `-DCMAKE_TOOLCHAIN_FILE` 自动注入所有搜索路径，`find_package` 会到 `vcpkg_installed/` 下查找。手动指定路径破坏可移植性和可重现性。
-
-**严禁清单：**
-- ❌ `target_include_directories(... /vcpkg/.../include)` — 使用 `find_package` 代替
-- ❌ `target_link_directories(... /vcpkg/.../lib)` — 使用 `find_package` 代替
-- ❌ `target_link_libraries(... /path/to/libxxx.a)` — 使用 vcpkg 导出的 CMake 目标
-- ❌ `set(XXX_DIR /custom/path)` 绕过 vcpkg — 会破坏可移植性
-- ❌ 在 CMakeLists.txt 中硬编码 `-DVCPKG_ROOT` 绝对路径 — 使用 CMakePresets 中的 `$env{VCPKG_ROOT}`
+**原因：** vcpkg 通过 `-DCMAKE_TOOLCHAIN_FILE` 自动注入所有搜索路径，`find_package` 会到 `vcpkg_installed/` 下查找。手动指定路径破坏可移植性和可重现性。也不得在 CMakeLists.txt 中硬编码 `-DVCPKG_ROOT` 绝对路径，用 CMakePresets 中的 `$env{VCPKG_ROOT}`。
 
 ### 检查 vcpkg 安装的库
-
 ```bash
 # 查看安装的包
 ls build/vcpkg_installed/x64-linux/share/
-
 # 查看包的 CMake 配置
 cat build/vcpkg_installed/x64-linux/share/fmt/fmt-config.cmake
-
 # 查看导出的目标
 grep -r "add_library\|ALIAS" build/vcpkg_installed/x64-linux/share/
 ```
 
 ## 自定义端口
-
 端口结构：
-
 ```
 ports/<port-name>/
 ├── vcpkg.json        # 端口清单
 ├── portfile.cmake    # 构建脚本
 └── CMakeLists.txt    # 源代码构建文件（可选）
 ```
-
 常用 vcpkg 函数：
-
 | 函数 | 用途 |
 |------|------|
 | `vcpkg_from_git` | 从 Git 获取源码 |
@@ -215,7 +181,6 @@ ports/<port-name>/
 实际端口示例（osc2-parser）：
 
 **vcpkg.json:**
-
 ```json
 {
   "name": "osc2-parser",
@@ -229,9 +194,7 @@ ports/<port-name>/
   ]
 }
 ```
-
 **portfile.cmake:**
-
 ```cmake
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
@@ -253,9 +216,7 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 ```
 
 ## 自定义 Registry
-
 Registry 结构：
-
 ```
 vcpkg-registry/
 ├── ports/
@@ -269,9 +230,7 @@ vcpkg-registry/
 ```
 
 ### baseline.json
-
 声明每个 port 的默认版本：
-
 ```json
 {
   "default": {
@@ -288,9 +247,7 @@ vcpkg-registry/
 ```
 
 ### versions/<letter>-/<port>.json
-
 记录每个版本的 git tree SHA：
-
 ```json
 {
   "versions": [
@@ -304,9 +261,7 @@ vcpkg-registry/
 ```
 
 ### 项目中使用 Custom Registry
-
 在项目 `vcpkg.json` 中添加：
-
 ```json
 {
   "name": "my-project",
@@ -324,9 +279,7 @@ vcpkg-registry/
 ```
 
 ## Baseline 版本锁定
-
 使用 `builtin-baseline` 将项目所有依赖锁定到 vcpkg 某个 commit：
-
 ```json
 {
   "name": "myapp",
@@ -335,7 +288,6 @@ vcpkg-registry/
   "dependencies": ["zlib", "fmt"]
 }
 ```
-
 ```bash
 # 获取当前 baseline
 git -C /path/to/vcpkg rev-parse HEAD
@@ -344,9 +296,7 @@ vcpkg x-update-baseline
 ```
 
 ## Feature 标志
-
 按需启用包的特定功能：
-
 ```json
 {
   "dependencies": [
@@ -364,7 +314,6 @@ vcpkg x-update-baseline
 ```
 
 ## Overlay Ports
-
 ```
 my-project/
 ├── vcpkg.json
@@ -373,7 +322,6 @@ my-project/
         ├── vcpkg.json
         └── portfile.cmake
 ```
-
 ```bash
 cmake -B build -S . \
   -DCMAKE_TOOLCHAIN_FILE=[vcpkg]/scripts/buildsystems/vcpkg.cmake \
@@ -381,9 +329,7 @@ cmake -B build -S . \
 ```
 
 ## 自定义 Triplet
-
 `triplets/x64-linux-release.cmake`：
-
 ```cmake
 set(VCPKG_TARGET_ARCHITECTURE x64)
 set(VCPKG_CRT_LINKAGE static)
@@ -391,7 +337,6 @@ set(VCPKG_LIBRARY_LINKAGE static)
 set(VCPKG_CMAKE_SYSTEM_NAME Linux)
 set(VCPKG_BUILD_TYPE release)
 ```
-
 ```bash
 cmake -B build -S . \
   -DCMAKE_TOOLCHAIN_FILE=[vcpkg]/scripts/buildsystems/vcpkg.cmake \
@@ -400,7 +345,6 @@ cmake -B build -S . \
 ```
 
 ## CI 集成
-
 ```yaml
 - name: Setup vcpkg
   uses: lukka/run-vcpkg@v11
@@ -414,7 +358,6 @@ cmake -B build -S . \
 ```
 
 ## 常用库名称
-
 | 库 | vcpkg 名称 | CMake 目标 |
 |---|-----------|-----------|
 | zlib | `zlib` | `ZLIB::ZLIB` |
@@ -430,16 +373,3 @@ cmake -B build -S . \
 | yaml-cpp | `yaml-cpp` | `yaml-cpp::yaml-cpp` |
 | osc2-parser | `osc2-parser` | `osc2::osc2_parser` |
 | OpenSceneGraph | `osg` | 参见包定义 |
-
-## 快速参考
-
-| 场景 | 命令 |
-|------|------|
-| 安装包 | `vcpkg install <pkg>` |
-| 搜索包 | `vcpkg search <keyword>` |
-| 查看已安装 | `vcpkg list` |
-| CMake 构建 | `cmake --preset <preset>` |
-| CMake 工具链 | `-DCMAKE_TOOLCHAIN_FILE=[vcpkg]/scripts/buildsystems/vcpkg.cmake` |
-| 查看安装目录 | `ls build/vcpkg_installed/<triplet>/share/` |
-| 添加自定义端口 | 创建 `ports/<name>/vcpkg.json` + `portfile.cmake` |
-| 自定义 Registry | 在 vcpkg.json 中配置 registries 字段 |

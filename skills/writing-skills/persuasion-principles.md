@@ -2,7 +2,7 @@
 
 ## Overview
 
-LLMs respond to the same persuasion principles as humans. Understanding this psychology helps you design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
+LLMs respond to the same persuasion principles as humans. Understanding this psychology helps design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
 
 **Research foundation:** Meincke et al. (2025) tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% → 72%, p < .001).
 
@@ -10,16 +10,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ### 1. Authority
 **What it is:** Deference to expertise, credentials, or official sources.
-
-**How it works in skills:**
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
-- Eliminates decision fatigue and rationalization
-
-**When to use:**
-- Discipline-enforcing skills (TDD, verification requirements)
-- Safety-critical practices
-- Established best practices
+**How it works in skills:** imperative language ("YOU MUST", "Never", "Always"); non-negotiable framing ("No exceptions"); eliminates decision fatigue and rationalization.
+**When to use:** discipline-enforcing skills (TDD, verification requirements); safety-critical practices; established best practices.
 
 **Example:**
 ```markdown
@@ -29,16 +21,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ### 2. Commitment
 **What it is:** Consistency with prior actions, statements, or public declarations.
-
-**How it works in skills:**
-- Require announcements: "Announce skill usage"
-- Force explicit choices: "Choose A, B, or C"
-- Use tracking: TodoWrite for checklists
-
-**When to use:**
-- Ensuring skills are actually followed
-- Multi-step processes
-- Accountability mechanisms
+**How it works in skills:** require announcements ("Announce skill usage"); force explicit choices ("Choose A, B, or C"); use tracking (TodoWrite for checklists).
+**When to use:** ensuring skills are actually followed; multi-step processes; accountability mechanisms.
 
 **Example:**
 ```markdown
@@ -48,16 +32,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ### 3. Scarcity
 **What it is:** Urgency from time limits or limited availability.
-
-**How it works in skills:**
-- Time-bound requirements: "Before proceeding"
-- Sequential dependencies: "Immediately after X"
-- Prevents procrastination
-
-**When to use:**
-- Immediate verification requirements
-- Time-sensitive workflows
-- Preventing "I'll do it later"
+**How it works in skills:** time-bound requirements ("Before proceeding"); sequential dependencies ("Immediately after X"); prevents procrastination.
+**When to use:** immediate verification requirements; time-sensitive workflows; preventing "I'll do it later".
 
 **Example:**
 ```markdown
@@ -67,16 +43,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ### 4. Social Proof
 **What it is:** Conformity to what others do or what's considered normal.
-
-**How it works in skills:**
-- Universal patterns: "Every time", "Always"
-- Failure modes: "X without Y = failure"
-- Establishes norms
-
-**When to use:**
-- Documenting universal practices
-- Warning about common failures
-- Reinforcing standards
+**How it works in skills:** universal patterns ("Every time", "Always"); failure modes ("X without Y = failure"); establishes norms.
+**When to use:** documenting universal practices; warning about common failures; reinforcing standards.
 
 **Example:**
 ```markdown
@@ -86,15 +54,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ### 5. Unity
 **What it is:** Shared identity, "we-ness", in-group belonging.
-
-**How it works in skills:**
-- Collaborative language: "our codebase", "we're colleagues"
-- Shared goals: "we both want quality"
-
-**When to use:**
-- Collaborative workflows
-- Establishing team culture
-- Non-hierarchical practices
+**How it works in skills:** collaborative language ("our codebase", "we're colleagues"); shared goals ("we both want quality").
+**When to use:** collaborative workflows; establishing team culture; non-hierarchical practices.
 
 **Example:**
 ```markdown
@@ -104,24 +65,13 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ### 6. Reciprocity
 **What it is:** Obligation to return benefits received.
-
-**How it works:**
-- Use sparingly - can feel manipulative
-- Rarely needed in skills
-
-**When to avoid:**
-- Almost always (other principles more effective)
+**How it works in skills:** use sparingly - can feel manipulative; rarely needed in skills.
+**When to avoid:** almost always (other principles more effective).
 
 ### 7. Liking
 **What it is:** Preference for cooperating with those we like.
-
-**How it works:**
-- **DON'T USE for compliance**
-- Conflicts with honest feedback culture
-- Creates sycophancy
-
-**When to avoid:**
-- Always for discipline enforcement
+**How it works in skills:** **DON'T USE for compliance**; conflicts with honest feedback culture; creates sycophancy.
+**When to avoid:** always for discipline enforcement.
 
 ## Principle Combinations by Skill Type
 
@@ -134,33 +84,16 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 ## Why This Works: The Psychology
 
-**Bright-line rules reduce rationalization:**
-- "YOU MUST" removes decision fatigue
-- Absolute language eliminates "is this an exception?" questions
-- Explicit anti-rationalization counters close specific loopholes
+**Bright-line rules reduce rationalization:** "YOU MUST" removes decision fatigue; absolute language eliminates "is this an exception?" questions; explicit anti-rationalization counters close specific loopholes.
 
-**Implementation intentions create automatic behavior:**
-- Clear triggers + required actions = automatic execution
-- "When X, do Y" more effective than "generally do Y"
-- Reduces cognitive load on compliance
+**Implementation intentions create automatic behavior:** clear triggers + required actions = automatic execution; "When X, do Y" more effective than "generally do Y"; reduces cognitive load on compliance.
 
-**LLMs are parahuman:**
-- Trained on human text containing these patterns
-- Authority language precedes compliance in training data
-- Commitment sequences (statement → action) frequently modeled
-- Social proof patterns (everyone does X) establish norms
+**LLMs are parahuman:** trained on human text containing these patterns; authority language precedes compliance in training data; commitment sequences (statement → action) frequently modeled; social proof patterns (everyone does X) establish norms.
 
 ## Ethical Use
 
-**Legitimate:**
-- Ensuring critical practices are followed
-- Creating effective documentation
-- Preventing predictable failures
-
-**Illegitimate:**
-- Manipulating for personal gain
-- Creating false urgency
-- Guilt-based compliance
+**Legitimate:** ensuring critical practices are followed; creating effective documentation; preventing predictable failures.
+**Illegitimate:** manipulating for personal gain; creating false urgency; guilt-based compliance.
 
 **The test:** Would this technique serve the user's genuine interests if they fully understood it?
 
@@ -171,15 +104,12 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 - Empirical foundation for influence research
 
 **Meincke, L., Shapiro, D., Duckworth, A. L., Mollick, E., Mollick, L., & Cialdini, R. (2025).** Call Me A Jerk: Persuading AI to Comply with Objectionable Requests. University of Pennsylvania.
-- Tested 7 principles with N=28,000 LLM conversations
-- Compliance increased 33% → 72% with persuasion techniques
 - Authority, commitment, scarcity most effective
 - Validates parahuman model of LLM behavior
 
 ## Quick Reference
 
 When designing a skill, ask:
-
 1. **What type is it?** (Discipline vs. guidance vs. reference)
 2. **What behavior am I trying to change?**
 3. **Which principle(s) apply?** (Usually authority + commitment for discipline)
